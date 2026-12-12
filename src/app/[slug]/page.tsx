@@ -9,7 +9,12 @@ import {
   Fingerprint,
   ArrowUpRight,
 } from "lucide-react";
+import { getRelationship } from "@/lib/network";
+import { ConnectionControls } from "@/components/connection-controls";
+import networkStyles from "@/components/network.module.css";
 import { CustomerReviews } from "@/components/customer-reviews";
+import { WorkTimeline } from "@/components/work-timeline";
+import { workTimeline } from "@/lib/work-history";
 import { findPublicPerson } from "@/lib/published-directory";
 import { exampleCard } from "@/lib/public-people";
 import { profiles, initials } from "@/lib/profiles";
@@ -62,14 +67,9 @@ export default async function ProfilePage({ params }: Props) {
   const details = sample || published?.member.draft;
   if (!card || !details) notFound();
   const person = { ...card, phone: details.phone, email: details.email };
-  const history = sample?.experience || [
-    {
-      title: person.role,
-      company: person.dealership,
-      dates: "Current workplace",
-    },
-  ];
+  const history = published ? workTimeline(published.member.draft) : sample?.experience ?? [];
   const first = person.name.split(" ")[0];
+  const relationship = sample ? null : await getRelationship(person.slug);
   return (
     <div className="page-width inner-page">
       <div className="breadcrumbs">
@@ -132,6 +132,9 @@ export default async function ProfilePage({ params }: Props) {
                 </span>
               ))}
             </div>
+            {relationship && <div className={networkStyles.profileActions}>
+              <ConnectionControls handle={person.slug} status={relationship.status} revision={relationship.revision} />
+            </div>}
           </section>
           <nav className="profile-tabs" aria-label="Profile sections">
             {(details.bio || person.brands.length > 0 || sample) && (
@@ -215,19 +218,18 @@ export default async function ProfilePage({ params }: Props) {
             )
           )}
           <section className="profile-content-section" id="experience">
-            <h2>My road so far</h2>
-            {history.map((item) => (
-              <div className="timeline-item" key={item.company + item.dates}>
-                <h3>{item.title}</h3>
-                <p>{item.company}</p>
-                <span>{item.dates}</span>
-              </div>
-            ))}
+            <div className="experience-heading">
+              <h2>My road so far</h2>
+              {relationship?.status === "self" && (
+                <Link className="text-link" href="/studio#work-history">Edit work history</Link>
+              )}
+            </div>
+            <WorkTimeline entries={history} />
           </section>
         </div>
         <aside className="profile-aside">
           <ContactCard person={person} />
-          <div className="profile-promo">
+          {sample && <div className="profile-promo">
             <Fingerprint size={31} />
             <h3>There’s a place for your story, too.</h3>
             <p>
@@ -237,7 +239,7 @@ export default async function ProfilePage({ params }: Props) {
             <Link className="text-link" href="/studio">
               Build your profile <ArrowUpRight size={17} />
             </Link>
-          </div>
+          </div>}
         </aside>
       </div>
     </div>

@@ -66,7 +66,10 @@ export async function publishProfile(
       const record = {
         accountId: account.id,
         handle: account.handle,
-        draft: parsed.data,
+        draft: {
+          ...parsed.data,
+          workHistory: parsed.data.workHistory ?? existing?.draft.workHistory ?? [],
+        },
         photo: photo === undefined ? (existing?.photo ?? null) : photo,
         publishedAt: existing?.publishedAt ?? nextVersion,
         updatedAt: nextVersion,

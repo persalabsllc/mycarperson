@@ -15,8 +15,7 @@ export function SavedPeople({ members }: { members: DirectoryPerson[] }) {
           <span className="eyebrow">YOUR SHORTLIST</span>
           <h1>Your car people.</h1>
           <p>
-            Good connections are worth keeping. Your saved profiles stay on this
-            device.
+            Profiles you bookmark stay on this device.
           </p>
         </div>
         <Link className="text-link" href="/">
@@ -36,7 +35,7 @@ export function SavedPeople({ members }: { members: DirectoryPerson[] }) {
       ) : (
         <div className="empty-state" style={{ marginTop: 25 }}>
           <Bookmark size={34} />
-          <h2>Your next connection starts here.</h2>
+          <h2>No saved profiles yet.</h2>
           <p>
             Tap the bookmark on a profile to keep your favorite car people
             together.

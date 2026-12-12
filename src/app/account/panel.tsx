@@ -14,7 +14,7 @@ const titles = {
   recover: "Recover your account",
 };
 
-export function AccountPanel({ owner, mode, defaultHandle }: { owner: SignedInAccount | null; mode: Mode; defaultHandle: string }) {
+export function AccountPanel({ owner, mode, defaultHandle, returnTo }: { owner: SignedInAccount | null; mode: Mode; defaultHandle: string; returnTo: string | null }) {
   const [result, action, pending] = useActionState(accountAction, {});
   const [handle, setHandle] = useState(defaultHandle);
   if (result.closed) {
@@ -74,9 +74,10 @@ export function AccountPanel({ owner, mode, defaultHandle }: { owner: SignedInAc
   return (
     <section className={styles.panel}>
       <h1>{titles[mode]}</h1>
-      <p className={styles.description}>{register ? "Choose the handle that customers will use to find you, even when you change dealerships." : recover ? "Use your saved recovery code to set a new password." : "Sign in to manage your profile and customer reviews."}</p>
+      <p className={styles.description}>{register ? "Choose the handle that customers will use to find you, even when you change dealerships." : recover ? "Use your saved recovery code to set a new password." : returnTo === "/account/network" ? "Sign in to manage your professional network." : returnTo ? "Sign in to return to this professional’s profile." : "Sign in to manage your profile and customer reviews."}</p>
       <form action={action}>
         <input type="hidden" name="mode" value={mode} />
+        {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
         <div className="form-field">
           <label htmlFor="account-handle">Profile handle</label>
           <input id="account-handle" name="handle" value={handle} onChange={(e) => setHandle(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} minLength={3} maxLength={50} placeholder="your-name" required />

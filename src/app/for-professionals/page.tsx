@@ -112,9 +112,8 @@ export default function ProfessionalsPage() {
             With a bigger road ahead.
           </h2>
           <p>
-            Claim your handle, publish your profile, and start collecting
-            customer reviews. Connections and private career opportunities are
-            on the roadmap.
+            Add the dealerships and roles that shaped your career, invite a customer
+            to review you, or connect with a colleague from a former store.
           </p>
         </div>
         <ul className="roadmap-list">
@@ -137,7 +136,13 @@ export default function ProfessionalsPage() {
             </span>
           </li>
           <li>
-            <span>Messaging & professional connections</span>
+            <span>Work history & professional connections</span>
+            <span className="roadmap-status current">
+              <Check size={11} /> Available
+            </span>
+          </li>
+          <li>
+            <span>Private messaging & colleague recommendations</span>
             <span className="roadmap-status">Planned</span>
           </li>
           <li>

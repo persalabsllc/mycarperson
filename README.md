@@ -17,8 +17,9 @@ npm run build
 ## Member and customer flows
 
 - At `/account?mode=register`, claim a handle, create a password and save the one-time recovery code. The founder handle `kyle` requires a private claim code whose SHA-256 hex digest is configured in the production variable `MYCARPERSON_KYLE_CLAIM_SHA256`.
-- At `/studio`, edit a profile, add a photo, preview changes and publish. Existing local drafts can be imported. A published handle is permanent. Reopen the studio to change a workplace, contact information or photo.
+- At `/studio`, edit a profile, add a photo, preview changes and publish. Existing local drafts can be imported. A published handle is permanent. Use Work history to record positions, dates and optional descriptions. Reopen the studio to change a workplace, contact information or photo.
 - At `/:handle`, visitors can share a profile, download its QR code or vCard, read reviews and report inappropriate content. Published people appear in the directory at `/`. Fictional examples are isolated under `/examples` and their existing profile URLs.
+- At `/account/network`, published professionals can manage incoming and sent requests and accepted connections. Open another published member’s profile to connect. Professional connections persist across devices, and customer bookmarks stay on the device where they were saved.
 - In the published profile’s studio, generate one invitation per customer and share the full link, including the fragment. Invitations expire after 30 days and can be revoked before use. Each accepts one review. Only the token digest is stored. The profile QR always points to the public profile.
 - At `/moderation`, the founder or an account designated by `REVIEW_MODERATOR_ACCOUNT_ID` can resolve reported reviews. A report does not automatically change a rating. See `/privacy` for public data handling and guidelines.
 - At `/account`, sign out, replace a lost recovery code using the current password, or close an account. Closed handles stay retired. Sharing contact cards outside the app creates independent copies.

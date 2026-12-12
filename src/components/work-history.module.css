@@ -1,0 +1,37 @@
+.entry {
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.entry summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.entry summary::-webkit-details-marker { display: none; }
+.entry summary small { display: block; margin-top: 2px; color: var(--muted); }
+.entry summary svg { flex-shrink: 0; }
+.entry[open] summary { border-bottom: 1px solid var(--line); }
+.entry[open] summary svg { transform: rotate(180deg); }
+.fields { padding: 16px; }
+.current, .remove, .actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.current {
+  width: fit-content;
+  margin: 0 0 16px;
+  font-size: .875rem;
+  cursor: pointer;
+}
+.current input { width: 17px; height: 17px; accent-color: var(--blue); }
+.remove { padding: 4px 0; color: var(--muted); font-size: .813rem; }
+.remove:hover { color: #ad273a; }
+.actions { flex-wrap: wrap; gap: 10px 18px; }
+.description { white-space: pre-line; overflow-wrap: anywhere; }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowUpRight, Fingerprint, Bookmark } from "lucide-react";
+import { Menu, X, ArrowUpRight, Fingerprint, Bookmark, UsersRound } from "lucide-react";
 import { useState } from "react";
 
 export function Brand({ inverse = false }: { inverse?: boolean }) {
@@ -46,7 +46,11 @@ export function Header() {
             </Link>
           </nav>
           <div className="header-actions">
-            <Link className="saved-link" href="/saved">
+            <Link className="saved-link" href="/account/network" aria-label="My network" title="My network" aria-current={path === "/account/network" ? "page" : undefined}>
+              <UsersRound size={18} />
+              My network
+            </Link>
+            <Link className="saved-link" href="/saved" aria-label="Saved people" title="Saved people">
               <Bookmark size={18} />
               <span>Saved people</span>
             </Link>
@@ -54,7 +58,7 @@ export function Header() {
               Account
             </Link>
             <Link className="button button-dark compact" href="/studio">
-              Build your profile <ArrowUpRight size={17} />
+              Profile studio <ArrowUpRight size={17} />
             </Link>
           </div>
           <button
@@ -76,9 +80,10 @@ export function Header() {
             {[
               ["/", "Find your person"],
               ["/for-professionals", "For car people"],
+              ["/account/network", "My network"],
               ["/saved", "Saved people"],
               ["/account", "Account"],
-              ["/studio", "Build your profile"],
+              ["/studio", "Profile studio"],
             ].map(([href, label]) => (
               <Link key={href} href={href} onClick={() => setOpen(false)}>
                 {label}

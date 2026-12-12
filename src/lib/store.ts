@@ -59,12 +59,19 @@ function indexRows(collection: Collection, rows: Row[]) {
   }));
 }
 
-// Decisions about claims, version checks and invite redemption share a transaction.
-// A transaction-scoped lock keeps the read/decide/write sequence atomic across functions.
-export async function mutateState<T>(change: (state: AppState, tx: TransactionSql) => T | Promise<T>, collections: readonly Collection[] = all): Promise<T> {
+// Writers share a transaction lock so ownership, invitations and pair state stay
+// consistent across functions, including when a member closes an account.
+export async function withWriteTransaction<T>(change: (tx: TransactionSql) => Promise<T>): Promise<T> {
   const sql = await database();
   const result = await sql.begin(async tx => {
     await tx`SELECT pg_advisory_xact_lock(601429022)`;
+    return { value: await change(tx) };
+  });
+  return result.value;
+}
+
+export async function mutateState<T>(change: (state: AppState, tx: TransactionSql) => T | Promise<T>, collections: readonly Collection[] = all): Promise<T> {
+  return withWriteTransaction(async tx => {
     const state = await fetchState(tx, collections);
     const before = new Map(collections.map(key => [key, indexRows(key, state[key])]));
     const originalPhotos = new Set(state.profiles.map(row => row.photo).filter(Boolean));
@@ -88,7 +95,6 @@ export async function mutateState<T>(change: (state: AppState, tx: TransactionSq
         if (path?.startsWith("/photo/")) await tx`DELETE FROM mcp_photos WHERE digest=${path.slice(7)}`;
       }
     }
-    return { value };
+    return value;
   });
-  return result.value;
 }

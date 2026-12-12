@@ -1,6 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { accountReturnPath } from "@/lib/account-return";
 import { redirect } from "next/navigation";
 import {
   accountHandle, checkPassword, digest, hashPassword, matchesDigest,
@@ -153,7 +154,7 @@ export async function accountAction(_previous: AccountResult, data: FormData): P
   } catch (error) {
     return { ...resultFor(error), form: mode === "close" || mode === "rotate" ? mode : undefined };
   }
-  redirect("/studio");
+  redirect(accountReturnPath(field(data, "returnTo")) ?? "/studio");
 }
 
 export async function logout() {

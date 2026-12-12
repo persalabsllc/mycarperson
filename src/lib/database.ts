@@ -26,6 +26,24 @@ export async function database() {
         ON mcp_records ((document->>'invitationId')) WHERE collection='reviews'`;
       await tx`CREATE INDEX IF NOT EXISTS mcp_record_owner
         ON mcp_records (collection, (document->>'accountId'))`;
+      // Account foreign keys remove both sides' requests and connections on account closure.
+      await tx`CREATE TABLE IF NOT EXISTS mcp_connections (
+        pair_key text PRIMARY KEY, sender text COLLATE "C" NOT NULL, recipient text COLLATE "C" NOT NULL,
+        account_collection text GENERATED ALWAYS AS ('accounts'::text) STORED,
+        status text NOT NULL CHECK (status IN ('pending','connected','declined')),
+        revision uuid NOT NULL, changed_at timestamptz NOT NULL,
+        CHECK (sender <> recipient),
+        CHECK (pair_key = least(sender, recipient) || ':' || greatest(sender, recipient)),
+        FOREIGN KEY (account_collection, sender) REFERENCES mcp_records(collection, record_key) ON DELETE CASCADE,
+        FOREIGN KEY (account_collection, recipient) REFERENCES mcp_records(collection, record_key) ON DELETE CASCADE
+      )`;
+      await tx`CREATE INDEX IF NOT EXISTS mcp_connection_sender ON mcp_connections(sender, status)`;
+      await tx`CREATE INDEX IF NOT EXISTS mcp_connection_recipient ON mcp_connections(recipient, status)`;
+      await tx`CREATE TABLE IF NOT EXISTS mcp_connection_limits (
+        member_id text PRIMARY KEY, since timestamptz NOT NULL, requests integer NOT NULL,
+        account_collection text GENERATED ALWAYS AS ('accounts'::text) STORED,
+        FOREIGN KEY (account_collection, member_id) REFERENCES mcp_records(collection, record_key) ON DELETE CASCADE
+      )`;
       await tx`CREATE TABLE IF NOT EXISTS mcp_photos (
         digest text PRIMARY KEY, jpeg bytea NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
       )`;

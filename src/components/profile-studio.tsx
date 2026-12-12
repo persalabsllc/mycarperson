@@ -35,9 +35,12 @@ import { Avatar } from "./profile-card";
 import { PreviewNote } from "./shell";
 import { downloadText } from "./profile-actions";
 import { Dialog } from "./dialog";
+import { WorkHistoryEditor } from "./work-history-editor";
+import { WorkTimeline } from "./work-timeline";
+import { workTimeline, type WorkPosition } from "@/lib/work-history";
 
-type Field = keyof ProfileDraft;
-type Errors = Partial<Record<Field, string>>;
+type Field = Exclude<keyof ProfileDraft, "workHistory">;
+type Errors = Record<string, string | undefined>;
 
 function TextField({
   label,
@@ -172,6 +175,10 @@ export function MiniProfile({
               </div>
             )}
             <div className="draft-detail">
+              <h3>Work history</h3>
+              <WorkTimeline entries={workTimeline(draft)} />
+            </div>
+            <div className="draft-detail">
               <h3>Let’s connect</h3>
               {draft.email && (
                 <a href={`mailto:${draft.email}`}>
@@ -199,6 +206,12 @@ export function MiniProfile({
             Save & preview <Eye size={17} />
           </button>
         ) : null}
+        {!detailed && Boolean(draft.workHistory?.length) && (
+          <details className="draft-detail">
+            <summary>Preview work history</summary>
+            <WorkTimeline entries={workTimeline(draft)} />
+          </details>
+        )}
         <div className="mini-link">
           /{draft.slug || "your-name"}
           <br />
@@ -216,9 +229,11 @@ export function MiniProfile({
 export function ProfileStudio({
   handle,
   published,
+  incomingRequests = 0,
 }: {
   handle?: string;
   published?: MemberProfile | null;
+  incomingRequests?: number;
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState<ProfileDraft>(
@@ -268,6 +283,12 @@ export function ProfileStudio({
   }, [handle]);
 
   useEffect(() => {
+    if (ready && window.location.hash === "#work-history") {
+      document.getElementById("work-history")?.scrollIntoView();
+    }
+  }, [ready]);
+
+  useEffect(() => {
     if (!dirty) return;
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();
@@ -300,12 +321,25 @@ export function ProfileStudio({
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
 
+  function updateHistory(positions: WorkPosition[]) {
+    setDraft(current => ({ ...current, workHistory: positions }));
+    setDirty(true);
+    setStatus({ message: "" });
+    setErrors(current => Object.fromEntries(Object.entries(current).filter(([key]) => !key.startsWith("workHistory"))));
+  }
+
+  function loadDraft(data: ProfileDraft) {
+    setDraft(current => ({ ...data, slug: handle ?? data.slug, workHistory: data.workHistory ?? current.workHistory ?? [] }));
+    setErrors({});
+    setDirty(true);
+  }
+
   function validate(): ProfileDraft | null {
     const result = draftSchema.safeParse(draft);
     if (!result.success) {
       const nextErrors: Errors = {};
       for (const issue of result.error.issues) {
-        const key = issue.path[0] as Field;
+        const key = issue.path.join("-");
         if (!nextErrors[key]) nextErrors[key] = issue.message;
       }
       setErrors(nextErrors);
@@ -313,7 +347,10 @@ export function ProfileStudio({
         message: "Please check the highlighted fields before continuing.",
         error: true,
       });
-      document.getElementById(`draft-${Object.keys(nextErrors)[0]}`)?.focus();
+      const target = document.getElementById(`draft-${Object.keys(nextErrors)[0]}`);
+      const entry = target?.closest("details");
+      if (entry) entry.open = true;
+      target?.focus();
       return null;
     }
     setErrors({});
@@ -422,10 +459,10 @@ export function ProfileStudio({
 
   async function importDraft(file: File | undefined) {
     if (!file) return;
-    if (file.size > 100_000) {
+    if (file.size > 250_000) {
       setStatus({
         message:
-          "That file is too large. Choose a MyCarPerson draft smaller than 100 KB.",
+          "That file is too large. Choose a MyCarPerson draft smaller than 250 KB.",
         error: true,
       });
       return;
@@ -440,9 +477,7 @@ export function ProfileStudio({
         });
         return;
       }
-      setDraft(handle ? { ...data, slug: handle } : data);
-      setErrors({});
-      setDirty(true);
+      loadDraft(data);
       setStatus({
         message: handle
           ? "Profile details imported. Publish when you’re ready."
@@ -478,12 +513,7 @@ export function ProfileStudio({
   return (
     <div className="page-width inner-page">
       <div className="page-heading">
-        <span className="eyebrow">PROFILE STUDIO</span>
-        <h1>Put your name on it.</h1>
-        <p>
-          Tell your story. Show what you know. Make it easy for people to find
-          their car person.
-        </p>
+        <h1>Profile studio</h1>
       </div>
       <div className="preview-note">
         <span className="preview-label">
@@ -493,15 +523,9 @@ export function ProfileStudio({
           <span>
             Your permanent address is <strong>/{handle}</strong>.{" "}
             {version ? (
-              <>
-                <Link className="text-link" href={`/${handle}`}>
-                  View and share your public profile
-                </Link>
-                {" · "}
-                <a className="text-link" href="#review-invitations">
-                  Invite a customer to review you
-                </a>
-              </>
+              <Link className="text-link" href={`/${handle}`}>
+                View and share your public profile
+              </Link>
             ) : (
               "Add your details below and publish when you’re ready."
             )}
@@ -542,15 +566,29 @@ export function ProfileStudio({
           </span>
         )}
       </div>
+      <nav className="studio-section-links" aria-label="Studio sections">
+        <a href="#identity">Profile</a>
+        <a href="#workplace">Current workplace</a>
+        <a href="#work-history">Work history</a>
+        <a href="#contact-details">Contact details</a>
+        {handle && version && <a href="#review-invitations">Review invitations</a>}
+        {handle && (
+          <a href="/account/network">
+            My network
+            {incomingRequests > 0 && (
+              <span className="studio-request-count">{incomingRequests} {incomingRequests === 1 ? "request" : "requests"}</span>
+            )}
+            <ArrowRight aria-hidden="true" size={14} />
+          </a>
+        )}
+      </nav>
       {handle && localDraft && (
         <div className="draft-tools">
           <button
             type="button"
             disabled={saving}
             onClick={() => {
-              setDraft({ ...localDraft, slug: handle });
-              setDirty(true);
-              setErrors({});
+              loadDraft(localDraft);
               setStatus({
                 message:
                   "Your local draft is ready. Review the details before publishing.",
@@ -576,10 +614,9 @@ export function ProfileStudio({
             disabled={saving}
             style={{ padding: 0, border: 0, margin: 0, minWidth: 0 }}
           >
-            <section className="studio-section">
+            <section className="studio-section" id="identity">
               <div className="section-title">
-                <span className="section-number">01</span>
-                <h2>The introduction</h2>
+                <h2>Profile details</h2>
               </div>
               <div className="form-grid">
                 <TextField
@@ -709,10 +746,9 @@ export function ProfileStudio({
                 )}
               </fieldset>
             </section>
-            <section className="studio-section">
+            <section className="studio-section" id="workplace">
               <div className="section-title">
-                <span className="section-number">02</span>
-                <h2>Your world of automotive</h2>
+                <h2>Current workplace and specialties</h2>
               </div>
               <TextField
                 {...textProps}
@@ -783,10 +819,11 @@ export function ProfileStudio({
                 />
               </div>
             </section>
-            <section className="studio-section">
+            <WorkHistoryEditor positions={draft.workHistory ?? []} errors={errors} onChange={updateHistory}
+              currentRole={draft.role} currentWorkplace={draft.dealership} />
+            <section className="studio-section" id="contact-details">
               <div className="section-title">
-                <span className="section-number">03</span>
-                <h2>Make the connection</h2>
+                <h2>Contact details</h2>
               </div>
               <p className="dialog-intro">
                 Customers can see these details on your published profile and

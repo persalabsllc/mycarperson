@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { roles } from "./profiles";
+import { workHistorySchema } from "./work-history";
 
 export const DRAFT_KEY = "mycarperson.profile-draft.v1";
 export const SAVED_KEY = "mycarperson.saved.v1";
@@ -38,6 +39,7 @@ export const reservedSlugs = new Set([
 ]);
 export const draftSchema = z.object({
   version: z.literal(1),
+  workHistory: workHistorySchema.optional(),
   name: z.string().trim().min(2, "Enter your full name.").max(80),
   slug: z
     .string()
@@ -79,6 +81,7 @@ export const draftSchema = z.object({
 export type ProfileDraft = z.infer<typeof draftSchema>;
 export const emptyDraft: ProfileDraft = {
   version: 1,
+  workHistory: [],
   name: "",
   slug: "",
   role: "Sales consultant",

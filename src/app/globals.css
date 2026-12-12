@@ -918,6 +918,15 @@ select:focus-visible {
   scroll-margin-top: 70px;
   border-bottom: 1px solid var(--line);
 }
+.experience-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 17px;
+}
+.profile-content-section .experience-heading h2 { margin-bottom: 0; }
 .profile-content-section h2 {
   font-size: 1.3rem;
   letter-spacing: -0.025em;
@@ -1311,6 +1320,37 @@ select:focus-visible {
   max-width: 650px;
   color: var(--muted);
 }
+.studio-section-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 18px 0;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+.studio-section-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-weight: 600;
+  font-size: .9rem;
+  color: var(--blue);
+}
+.studio-section-links a:hover, .studio-section-links a:focus-visible {
+  background: #edf2ff;
+}
+.studio-request-count {
+  border-radius: 1rem;
+  padding: 2px 8px;
+  font-size: .75rem;
+  background: var(--blue);
+  color: white;
+}
+.studio-section[id] { scroll-margin-top: 20px; }
 .studio-shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
@@ -1330,17 +1370,6 @@ select:focus-visible {
   gap: 12px;
   align-items: center;
   margin-bottom: 24px;
-}
-.section-number {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: #edf2ff;
-  color: var(--blue);
-  display: grid;
-  place-items: center;
-  font-size: 0.8125rem;
-  font-weight: 700;
 }
 .section-title h2 {
   font-size: 1.12rem;
