@@ -311,7 +311,20 @@ export function averageRating(reviews: Review[]) {
       ).toFixed(1)
     : null;
 }
-export function findProfiles(
+type Searchable = Pick<
+  Profile,
+  | "name"
+  | "dealership"
+  | "role"
+  | "brands"
+  | "specialties"
+  | "city"
+  | "state"
+  | "years"
+>;
+export function filterPeople<T extends Searchable>(
+  records: T[],
+  countReviews: (person: T) => number,
   query: string,
   location: string,
   role: string,
@@ -319,7 +332,7 @@ export function findProfiles(
 ) {
   const q = query.trim().toLocaleLowerCase();
   const place = location.trim().toLocaleLowerCase();
-  const result = profiles.filter(
+  const result = records.filter(
     (p) =>
       (!q ||
         [p.name, p.dealership, p.role, ...p.brands, ...p.specialties]
@@ -333,7 +346,23 @@ export function findProfiles(
     sort === "experience"
       ? b.years - a.years
       : sort === "reviews"
-        ? b.reviews.length - a.reviews.length
+        ? countReviews(b) - countReviews(a)
         : a.name.localeCompare(b.name),
+  );
+}
+
+export function findProfiles(
+  query: string,
+  location: string,
+  role: string,
+  sort = "name",
+) {
+  return filterPeople(
+    profiles,
+    (person) => person.reviews.length,
+    query,
+    location,
+    role,
+    sort,
   );
 }

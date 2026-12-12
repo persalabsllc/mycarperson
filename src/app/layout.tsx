@@ -9,8 +9,8 @@ export const metadata: Metadata = {
     template: "%s | MyCarPerson",
   },
   description:
-    "Meet the people behind the keys. Explore automotive professional profiles, experience, specialties, and customer reviews. MyCarPerson product preview.",
-  robots: { index: false, follow: false },
+    "Meet the people behind the keys. Explore automotive professional profiles, experience, specialties, and customer reviews.",
+  robots: { index: false, follow: true },
 };
 export const viewport: Viewport = { themeColor: "#111e31" };
 export default function RootLayout({

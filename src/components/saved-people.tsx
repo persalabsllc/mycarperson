@@ -1,14 +1,13 @@
 "use client";
 import Link from "next/link";
 import { Bookmark, ArrowRight } from "lucide-react";
-import { profiles } from "@/lib/profiles";
+import type { DirectoryPerson } from "@/lib/public-people";
 import { useSavedPeople } from "./saved-provider";
 import { ProfileCard } from "./profile-card";
-import { PreviewNote } from "./shell";
 
-export function SavedPeople() {
+export function SavedPeople({ members }: { members: DirectoryPerson[] }) {
   const { saved, ready } = useSavedPeople();
-  const people = profiles.filter((p) => saved.includes(p.slug));
+  const people = members.filter((p) => saved.includes(p.slug));
   return (
     <div className="page-width inner-page saved-page">
       <div className="saved-heading">
@@ -24,7 +23,6 @@ export function SavedPeople() {
           Find more <ArrowRight size={17} />
         </Link>
       </div>
-      <PreviewNote />
       {!ready ? (
         <p className="loading-text" role="status">
           Loading your saved people…

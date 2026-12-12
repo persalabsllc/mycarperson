@@ -1,0 +1,26 @@
+.page { width: min(100% - 36px, 650px); margin: 50px auto 80px; }
+.page h1 { font-size: clamp(1.8rem, 4vw, 2.75rem); letter-spacing: -.045em; line-height: 1.1; }
+.page h2, .manager h2 { font-size: 1.28rem; margin: 0 0 .45rem; }
+.intro, .manager > p, .muted { color: var(--muted); margin: 10px 0 20px; }
+.fields { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin: 12px 0; }
+.fields > div { flex: 1 1 210px; }
+.fields label span { color: var(--muted); font-weight: 400; }
+.writeForm { display: grid; gap: 16px; margin-top: 20px; }
+.writeForm > button, .linkBox > button { justify-self: start; }
+.consent { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; font-size: .9rem; }
+.consent input { margin-top: 4px; flex-shrink: 0; }
+.linkBox { display: grid; gap: 10px; background: var(--paper); padding: 16px; border-radius: 12px; margin: 15px 0; }
+.linkBox p, .openInvites small { color: var(--muted); font-size: .84rem; }
+.openInvites { padding: 12px 0; }
+.openInvites summary, .report summary { cursor: pointer; width: fit-content; }
+.openInvites ul { list-style: none; padding: 0; }
+.openInvites li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.openInvites li div { overflow-wrap: anywhere; }
+.openInvites small { display: block; }
+.error { margin: 8px 0; color: #912b27; }
+.status { margin: 8px 0; color: #16564a; }
+.moderatorButtons { display: flex; flex-wrap: wrap; gap: 8px; }
+.stars { color: #955d00; white-space: nowrap; }
+.reviewText { white-space: pre-line; overflow-wrap: anywhere; margin: 12px 0; }
+.report { margin-top: 10px; color: var(--muted); font-size: .82rem; }
+.manager { width: min(100% - 36px, 1140px); margin: 0 auto 48px; }

@@ -50,6 +50,9 @@ export function Header() {
               <Bookmark size={18} />
               <span>Saved people</span>
             </Link>
+            <Link className="saved-link" href="/account">
+              Account
+            </Link>
             <Link className="button button-dark compact" href="/studio">
               Build your profile <ArrowUpRight size={17} />
             </Link>
@@ -74,6 +77,7 @@ export function Header() {
               ["/", "Find your person"],
               ["/for-professionals", "For car people"],
               ["/saved", "Saved people"],
+              ["/account", "Account"],
               ["/studio", "Build your profile"],
             ].map(([href, label]) => (
               <Link key={href} href={href} onClick={() => setOpen(false)}>
@@ -99,9 +103,10 @@ export function Footer() {
           <Link href="/">Find your person</Link>
           <Link href="/for-professionals">For professionals</Link>
           <Link href="/studio">Profile studio</Link>
+          <Link href="/privacy">Privacy and guidelines</Link>
         </div>
         <p className="footer-note">
-          MyCarPerson · Product preview
+          MyCarPerson
           <br />
           Your name. Your reputation. Your career.
         </p>
@@ -113,7 +118,7 @@ export function Footer() {
 export function PreviewNote({ children }: { children?: React.ReactNode }) {
   return (
     <div className="preview-note">
-      <span className="preview-label">EARLY PREVIEW</span>
+      <span className="preview-label">PREVIEW</span>
       <span>
         {children ||
           "Explore the experience. People, workplaces, and reviews shown are fictional examples."}

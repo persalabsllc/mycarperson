@@ -1,0 +1,36 @@
+import "server-only";
+import postgres from "postgres";
+
+let connection: ReturnType<typeof postgres> | undefined;
+let initialized: Promise<void> | undefined;
+
+export async function database() {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("Connect the MyCarPerson Postgres database before starting the app.");
+  const sql = connection ??= postgres(url, {
+    max: 3, idle_timeout: 20, connect_timeout: 12, prepare: false,
+    onnotice: () => {},
+  });
+  if (!initialized) {
+    initialized = sql.begin(async tx => {
+      await tx`SELECT pg_advisory_xact_lock(601429021)`;
+      await tx`CREATE TABLE IF NOT EXISTS mcp_records (
+        collection text NOT NULL, record_key text NOT NULL, document jsonb NOT NULL,
+        PRIMARY KEY (collection, record_key)
+      )`;
+      await tx`CREATE UNIQUE INDEX IF NOT EXISTS mcp_account_handle
+        ON mcp_records ((document->>'handle')) WHERE collection='accounts'`;
+      await tx`CREATE UNIQUE INDEX IF NOT EXISTS mcp_profile_handle
+        ON mcp_records ((document->>'handle')) WHERE collection='profiles'`;
+      await tx`CREATE UNIQUE INDEX IF NOT EXISTS mcp_invitation_review
+        ON mcp_records ((document->>'invitationId')) WHERE collection='reviews'`;
+      await tx`CREATE INDEX IF NOT EXISTS mcp_record_owner
+        ON mcp_records (collection, (document->>'accountId'))`;
+      await tx`CREATE TABLE IF NOT EXISTS mcp_photos (
+        digest text PRIMARY KEY, jpeg bytea NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
+      )`;
+    }).then(() => undefined).catch(error => { initialized = undefined; throw error; });
+  }
+  await initialized;
+  return sql;
+}

@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { publishProfile } from "@/app/studio/actions";
+import { prepareProfilePhoto } from "./prepare-profile-photo";
+import type { MemberProfile } from "@/lib/member-profile-types";
 import {
   ArrowRight,
   Save,
@@ -108,10 +111,14 @@ export function MiniProfile({
   draft,
   detailed = false,
   onPreview,
+  photo,
+  claimed = false,
 }: {
   draft: ProfileDraft;
   detailed?: boolean;
   onPreview?: () => void;
+  photo?: string | null;
+  claimed?: boolean;
 }) {
   return (
     <div className="mini-profile">
@@ -120,7 +127,16 @@ export function MiniProfile({
         <Fingerprint size={22} />
       </div>
       <div className="mini-body">
-        <Avatar name={draft.name || "Your Name"} color={draft.color} />
+        {photo ? (
+          <img
+            className="avatar"
+            style={{ objectFit: "cover" }}
+            src={photo}
+            alt=""
+          />
+        ) : (
+          <Avatar name={draft.name || "Your Name"} color={draft.color} />
+        )}
         <h2>{draft.name || "Your name here"}</h2>
         <p>
           {draft.role}
@@ -174,24 +190,46 @@ export function MiniProfile({
               )}
             </div>
           </>
-        ) : (
-          <button className="button button-blue full" type="button" onClick={onPreview}>
+        ) : onPreview ? (
+          <button
+            className="button button-blue full"
+            type="button"
+            onClick={onPreview}
+          >
             Save & preview <Eye size={17} />
           </button>
-        )}
+        ) : null}
         <div className="mini-link">
-          mycarperson.com/{draft.slug || "your-name"}
+          /{draft.slug || "your-name"}
           <br />
-          <small>Proposed address · Not published or reserved</small>
+          <small>
+            {claimed
+              ? "Your permanent profile address"
+              : "Proposed profile address"}
+          </small>
         </div>
       </div>
     </div>
   );
 }
 
-export function ProfileStudio() {
+export function ProfileStudio({
+  handle,
+  published,
+}: {
+  handle?: string;
+  published?: MemberProfile | null;
+}) {
   const router = useRouter();
-  const [draft, setDraft] = useState<ProfileDraft>(emptyDraft);
+  const [draft, setDraft] = useState<ProfileDraft>(
+    published?.draft ?? { ...emptyDraft, slug: handle ?? "" },
+  );
+  const [photo, setPhoto] = useState<string | null>(published?.photo ?? null);
+  const [photoChanged, setPhotoChanged] = useState(false);
+  const [photoLoading, setPhotoLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [version, setVersion] = useState(published?.updatedAt ?? null);
+  const [localDraft, setLocalDraft] = useState<ProfileDraft | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [ready, setReady] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -206,9 +244,12 @@ export function ProfileStudio() {
       if (raw) {
         const stored = parseDraft(raw);
         if (stored) {
-          setDraft(stored);
-          setStatus({ message: "Your saved draft is ready to edit." });
-        } else
+          if (handle) setLocalDraft(stored);
+          else {
+            setDraft(stored);
+            setStatus({ message: "Your saved draft is ready to edit." });
+          }
+        } else if (!handle)
           setStatus({
             message:
               "The saved draft could not be read. You can start a new one or import a valid backup.",
@@ -216,14 +257,15 @@ export function ProfileStudio() {
           });
       }
     } catch {
-      setStatus({
-        message:
-          "Local storage is unavailable. You can still edit and download a draft, but it cannot be saved on this device.",
-        error: true,
-      });
+      if (!handle)
+        setStatus({
+          message:
+            "Local storage is unavailable. You can still edit and download a draft, but it cannot be saved on this device.",
+          error: true,
+        });
     }
     setReady(true);
-  }, []);
+  }, [handle]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -246,6 +288,7 @@ export function ProfileStudio() {
               : value,
       };
       if (
+        !handle &&
         field === "name" &&
         (!current.slug || current.slug === slugify(current.name))
       )
@@ -277,7 +320,60 @@ export function ProfileStudio() {
     return result.data;
   }
 
-  function save(preview = false) {
+  async function publish() {
+    const valid = validate();
+    if (!handle || !valid || saving || photoLoading) return;
+    setSaving(true);
+    setStatus({ message: "" });
+    try {
+      const result = await publishProfile(
+        valid,
+        version,
+        photoChanged ? photo : undefined,
+      );
+      if (!result.ok) {
+        setStatus({ message: result.error, error: true });
+        return;
+      }
+      setVersion(result.updatedAt);
+      setDirty(false);
+      setPhotoChanged(false);
+      setStatus({
+        message:
+          "Your profile is live. Open it to share your link or download your QR code.",
+      });
+      router.refresh();
+    } catch {
+      setStatus({
+        message:
+          "We couldn't confirm your changes. Check your public profile before trying again.",
+        error: true,
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function changePhoto(file?: File) {
+    if (!file) return;
+    setPhotoLoading(true);
+    try {
+      setPhoto(await prepareProfilePhoto(file));
+      setPhotoChanged(true);
+      setDirty(true);
+      setStatus({ message: "" });
+    } catch (error) {
+      setStatus({
+        message:
+          error instanceof Error ? error.message : "Choose another photo.",
+        error: true,
+      });
+    } finally {
+      setPhotoLoading(false);
+    }
+  }
+
+  function save(destination?: "preview" | "register" | "login") {
     const valid = validate();
     if (!valid) return;
     try {
@@ -288,7 +384,11 @@ export function ProfileStudio() {
         message:
           "Draft saved on this device. It is not published, and the address is not reserved.",
       });
-      if (preview) router.push("/preview");
+      if (destination === "preview") router.push("/preview");
+      else if (destination)
+        router.push(
+          `/account?mode=${destination}&handle=${encodeURIComponent(valid.slug)}`,
+        );
     } catch {
       setStatus({
         message:
@@ -340,12 +440,13 @@ export function ProfileStudio() {
         });
         return;
       }
-      setDraft(data);
+      setDraft(handle ? { ...data, slug: handle } : data);
       setErrors({});
       setDirty(true);
       setStatus({
-        message:
-          "Draft imported into the editor. Save it to keep it on this device.",
+        message: handle
+          ? "Profile details imported. Publish when you’re ready."
+          : "Draft imported into the editor. Save it to keep it on this device.",
       });
     } catch {
       setStatus({
@@ -384,225 +485,385 @@ export function ProfileStudio() {
           their car person.
         </p>
       </div>
-      <PreviewNote>
-        You’re creating a local draft. Accounts and public publishing are not
-        available yet; your details are not sent to a server.
-      </PreviewNote>
+      <div className="preview-note">
+        <span className="preview-label">
+          {handle ? (version ? "PUBLISHED" : "HANDLE CLAIMED") : "LOCAL DRAFT"}
+        </span>
+        {handle ? (
+          <span>
+            Your permanent address is <strong>/{handle}</strong>.{" "}
+            {version ? (
+              <>
+                <Link className="text-link" href={`/${handle}`}>
+                  View and share your public profile
+                </Link>
+                {" · "}
+                <a className="text-link" href="#review-invitations">
+                  Invite a customer to review you
+                </a>
+              </>
+            ) : (
+              "Add your details below and publish when you’re ready."
+            )}
+            {" · "}
+            <Link className="text-link" href="/account">
+              Manage account
+            </Link>
+          </span>
+        ) : (
+          <span>
+            <Link
+              className="text-link"
+              href="/account?mode=register"
+              onClick={(event) => {
+                if (dirty) {
+                  event.preventDefault();
+                  save("register");
+                }
+              }}
+            >
+              Claim your profile
+            </Link>
+            {" or "}
+            <Link
+              className="text-link"
+              href="/account?mode=login"
+              onClick={(event) => {
+                if (dirty) {
+                  event.preventDefault();
+                  save("login");
+                }
+              }}
+            >
+              sign in
+            </Link>{" "}
+            to publish. You can also save a draft on this device and import it
+            after signing in.
+          </span>
+        )}
+      </div>
+      {handle && localDraft && (
+        <div className="draft-tools">
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => {
+              setDraft({ ...localDraft, slug: handle });
+              setDirty(true);
+              setErrors({});
+              setStatus({
+                message:
+                  "Your local draft is ready. Review the details before publishing.",
+              });
+              setLocalDraft(null);
+            }}
+          >
+            <Upload size={15} /> Use saved draft for {localDraft.name}
+          </button>
+        </div>
+      )}
       <div className="studio-shell">
         <form
           className="studio-form"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
-            save();
+            if (handle) void publish();
+            else save();
           }}
         >
-          <section className="studio-section">
-            <div className="section-title">
-              <span className="section-number">01</span>
-              <h2>The introduction</h2>
-            </div>
-            <div className="form-grid">
-              <TextField
-                {...textProps}
-                field="name"
-                label="Full name"
-                placeholder="Your first and last name"
-                maxLength={80}
-                error={errors.name}
-                required
-              />
-              <div className="form-field">
-                <label htmlFor="draft-role">Your role *</label>
-                <select
-                  id="draft-role"
-                  value={draft.role}
-                  onChange={(e) => update("role", e.target.value)}
-                >
-                  {roles.map((role) => (
-                    <option key={role}>{role}</option>
-                  ))}
-                </select>
+          <fieldset
+            disabled={saving}
+            style={{ padding: 0, border: 0, margin: 0, minWidth: 0 }}
+          >
+            <section className="studio-section">
+              <div className="section-title">
+                <span className="section-number">01</span>
+                <h2>The introduction</h2>
               </div>
-              <div className="wide form-field">
-                <label htmlFor="draft-slug">Your profile address *</label>
-                <div className="address-field">
-                  <span>mycarperson.com/</span>
-                  <input
-                    id="draft-slug"
-                    value={draft.slug}
-                    maxLength={50}
-                    onChange={(e) =>
-                      update("slug", e.target.value.toLowerCase())
-                    }
-                    placeholder="your-name"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    aria-invalid={Boolean(errors.slug)}
-                    aria-describedby={errors.slug ? "slug-error" : "slug-hint"}
-                  />
-                </div>
-                {errors.slug && (
-                  <span className="field-error" id="slug-error">
-                    {errors.slug}
-                  </span>
-                )}
-                <span className="field-hint" id="slug-hint">
-                  A proposed address for now. Saving a draft does not reserve
-                  it.
-                </span>
-              </div>
-              <div className="wide">
+              <div className="form-grid">
                 <TextField
                   {...textProps}
-                  field="headline"
-                  label="Your one-line introduction"
-                  maxLength={120}
-                  placeholder="Your next car. Your pace. Your person."
-                  error={errors.headline}
+                  field="name"
+                  label="Full name"
+                  placeholder="Your first and last name"
+                  maxLength={80}
+                  error={errors.name}
+                  required
+                />
+                <div className="form-field">
+                  <label htmlFor="draft-role">Your role *</label>
+                  <select
+                    id="draft-role"
+                    value={draft.role}
+                    onChange={(e) => update("role", e.target.value)}
+                  >
+                    {roles.map((role) => (
+                      <option key={role}>{role}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="wide form-field">
+                  <label htmlFor="draft-slug">Your profile address *</label>
+                  <div className="address-field">
+                    <span>/</span>
+                    <input
+                      id="draft-slug"
+                      value={draft.slug}
+                      readOnly={Boolean(handle)}
+                      maxLength={50}
+                      onChange={(e) =>
+                        update("slug", e.target.value.toLowerCase())
+                      }
+                      placeholder="your-name"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      aria-invalid={Boolean(errors.slug)}
+                      aria-describedby={
+                        errors.slug ? "slug-error" : "slug-hint"
+                      }
+                    />
+                  </div>
+                  {errors.slug && (
+                    <span className="field-error" id="slug-error">
+                      {errors.slug}
+                    </span>
+                  )}
+                  <span className="field-hint" id="slug-hint">
+                    {handle
+                      ? "This address stays yours when you change workplaces."
+                      : "Claim this handle from the account page when you’re ready to publish."}
+                  </span>
+                </div>
+                <div className="wide">
+                  <TextField
+                    {...textProps}
+                    field="headline"
+                    label="Your one-line introduction"
+                    maxLength={120}
+                    placeholder="Your next car. Your pace. Your person."
+                    error={errors.headline}
+                    required
+                  />
+                </div>
+              </div>
+              {handle && (
+                <div className="form-field">
+                  <label htmlFor="profile-photo">Profile photo</label>
+                  {photo && (
+                    <img
+                      src={photo}
+                      width={80}
+                      height={80}
+                      alt="Your selected profile photo"
+                      style={{ borderRadius: 16 }}
+                    />
+                  )}
+                  <input
+                    id="profile-photo"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={photoLoading}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      void changePhoto(file);
+                    }}
+                  />
+                  <span className="field-hint" role="status">
+                    {photoLoading
+                      ? "Preparing photo…"
+                      : "Choose a JPG, PNG, or WebP up to 12 MB. We’ll crop it to a square."}
+                  </span>
+                  {photo && (
+                    <button
+                      type="button"
+                      className="text-link"
+                      disabled={photoLoading}
+                      onClick={() => {
+                        setPhoto(null);
+                        setPhotoChanged(true);
+                        setDirty(true);
+                      }}
+                    >
+                      Remove photo
+                    </button>
+                  )}
+                </div>
+              )}
+              <fieldset className="color-picker">
+                <legend>Your profile color</legend>
+                {["blue", "green", "violet", "orange", "teal", "rose"].map(
+                  (color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      className={`color-swatch color-${color}`}
+                      aria-label={`${color} profile color`}
+                      aria-pressed={draft.color === color}
+                      onClick={() => update("color", color)}
+                    >
+                      {draft.color === color && <Check size={18} />}
+                    </button>
+                  ),
+                )}
+              </fieldset>
+            </section>
+            <section className="studio-section">
+              <div className="section-title">
+                <span className="section-number">02</span>
+                <h2>Your world of automotive</h2>
+              </div>
+              <TextField
+                {...textProps}
+                field="dealership"
+                label="Current dealership or workplace"
+                maxLength={100}
+                placeholder="Where you work today"
+                error={errors.dealership}
+                required
+              />
+              <div className="form-grid">
+                <TextField
+                  {...textProps}
+                  field="city"
+                  label="City"
+                  maxLength={80}
+                  placeholder="New Bern"
+                  error={errors.city}
+                  required
+                />
+                <TextField
+                  {...textProps}
+                  field="state"
+                  label="State"
+                  maxLength={2}
+                  placeholder="NC"
+                  error={errors.state}
                   required
                 />
               </div>
-            </div>
-            <fieldset className="color-picker">
-              <legend>Your profile color</legend>
-              {["blue", "green", "violet", "orange", "teal", "rose"].map(
-                (color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    className={`color-swatch color-${color}`}
-                    aria-label={`${color} profile color`}
-                    aria-pressed={draft.color === color}
-                    onClick={() => update("color", color)}
-                  >
-                    {draft.color === color && <Check size={18} />}
-                  </button>
-                ),
-              )}
-            </fieldset>
-          </section>
-          <section className="studio-section">
-            <div className="section-title">
-              <span className="section-number">02</span>
-              <h2>Your world of automotive</h2>
-            </div>
-            <TextField
-              {...textProps}
-              field="dealership"
-              label="Current dealership or workplace"
-              maxLength={100}
-              placeholder="Where you work today"
-              error={errors.dealership}
-              required
-            />
-            <div className="form-grid">
+              <div className="form-field">
+                <label htmlFor="draft-bio">A little about you</label>
+                <textarea
+                  id="draft-bio"
+                  value={draft.bio}
+                  maxLength={1500}
+                  rows={5}
+                  onChange={(e) => update("bio", e.target.value)}
+                  placeholder="What do you love about helping people? What can customers expect when they work with you?"
+                />
+                <span className="field-hint">
+                  {draft.bio.length}/1,500 characters
+                </span>
+              </div>
               <TextField
                 {...textProps}
-                field="city"
-                label="City"
-                maxLength={80}
-                placeholder="New Bern"
-                error={errors.city}
-                required
-              />
-              <TextField
-                {...textProps}
-                field="state"
-                label="State"
-                maxLength={2}
-                placeholder="NC"
-                error={errors.state}
-                required
-              />
-            </div>
-            <div className="form-field">
-              <label htmlFor="draft-bio">A little about you</label>
-              <textarea
-                id="draft-bio"
-                value={draft.bio}
-                maxLength={1500}
-                rows={5}
-                onChange={(e) => update("bio", e.target.value)}
-                placeholder="What do you love about helping people? What can customers expect when they work with you?"
-              />
-              <span className="field-hint">
-                {draft.bio.length}/1,500 characters
-              </span>
-            </div>
-            <TextField
-              {...textProps}
-              field="specialties"
-              label="Your specialties"
-              maxLength={250}
-              placeholder="First-time buyers, Electric vehicles, Trade-ins"
-              hint="Separate each specialty with a comma. Up to 8 will appear."
-            />
-            <div className="form-grid">
-              <TextField
-                {...textProps}
-                field="brands"
-                label="Brands you know"
+                field="specialties"
+                label="Your specialties"
                 maxLength={250}
-                placeholder="Kia, Mazda, Toyota"
-                hint="Separate brands with commas."
+                placeholder="First-time buyers, Electric vehicles, Trade-ins"
+                hint="Separate each specialty with a comma. Up to 8 will appear."
               />
-              <TextField
-                {...textProps}
-                field="years"
-                label="Years in automotive"
-                type="number"
-                error={errors.years}
-              />
+              <div className="form-grid">
+                <TextField
+                  {...textProps}
+                  field="brands"
+                  label="Brands you know"
+                  maxLength={250}
+                  placeholder="Kia, Mazda, Toyota"
+                  hint="Separate brands with commas."
+                />
+                <TextField
+                  {...textProps}
+                  field="years"
+                  label="Years in automotive"
+                  type="number"
+                  error={errors.years}
+                />
+              </div>
+            </section>
+            <section className="studio-section">
+              <div className="section-title">
+                <span className="section-number">03</span>
+                <h2>Make the connection</h2>
+              </div>
+              <p className="dialog-intro">
+                Customers can see these details on your published profile and
+                save them to their phone. Both fields are optional.
+              </p>
+              <div className="form-grid">
+                <TextField
+                  {...textProps}
+                  field="email"
+                  label="Contact email"
+                  type="email"
+                  maxLength={254}
+                  placeholder="you@yourdealership.com"
+                  error={errors.email}
+                />
+                <TextField
+                  {...textProps}
+                  field="phone"
+                  label="Contact phone"
+                  type="tel"
+                  maxLength={30}
+                  placeholder="(252) 555-0100"
+                  error={errors.phone}
+                />
+              </div>
+            </section>
+            <div className="studio-actions">
+              <button
+                className="button button-blue"
+                type="submit"
+                disabled={saving || photoLoading}
+              >
+                <Save size={17} />
+                {handle
+                  ? saving
+                    ? "Publishing…"
+                    : version
+                      ? "Publish changes"
+                      : "Publish my profile"
+                  : "Save my draft"}
+              </button>
+              {handle ? (
+                version && (
+                  <Link className="button button-outline" href={`/${handle}`}>
+                    View profile & QR code <ArrowRight size={17} />
+                  </Link>
+                )
+              ) : (
+                <button
+                  className="button button-outline"
+                  type="button"
+                  onClick={() => save("preview")}
+                >
+                  Save & preview <ArrowRight size={17} />
+                </button>
+              )}
+              {!handle && (
+                <button
+                  className="button button-dark"
+                  type="button"
+                  onClick={() => save("register")}
+                >
+                  Save & claim my handle <ArrowRight size={17} />
+                </button>
+              )}
             </div>
-          </section>
-          <section className="studio-section">
-            <div className="section-title">
-              <span className="section-number">03</span>
-              <h2>Make the connection</h2>
-            </div>
-            <p className="dialog-intro">
-              The contact details you’d like customers to see on your future
-              public profile. Both fields are optional.
-            </p>
-            <div className="form-grid">
-              <TextField
-                {...textProps}
-                field="email"
-                label="Contact email"
-                type="email"
-                maxLength={254}
-                placeholder="you@yourdealership.com"
-                error={errors.email}
-              />
-              <TextField
-                {...textProps}
-                field="phone"
-                label="Contact phone"
-                type="tel"
-                maxLength={30}
-                placeholder="(252) 555-0100"
-                error={errors.phone}
-              />
-            </div>
-          </section>
-          <div className="studio-actions">
-            <button className="button button-blue" type="submit">
-              <Save size={17} />
-              Save my draft
-            </button>
-            <button
-              className="button button-outline"
-              type="button"
-              onClick={() => save(true)}
-            >
-              Save & preview <ArrowRight size={17} />
-            </button>
-          </div>
+          </fieldset>
           <p className="studio-bottom-note">
             {dirty
-              ? "You have unsaved changes. Save before leaving this page."
-              : "Saved drafts stay in this browser. Download a backup to move to another device."}
+              ? handle
+                ? "Your edits will become public when you publish."
+                : "You have unsaved changes. Save before leaving this page."
+              : handle
+                ? version
+                  ? "Your published details and contact information are visible to anyone with your link."
+                  : "Publishing makes these details visible to anyone with your link."
+                : "Saved drafts stay in this browser. Download a backup to move to another device."}
           </p>
           {status.message && (
             <div
@@ -613,11 +874,15 @@ export function ProfileStudio() {
             </div>
           )}
           <div className="draft-tools">
-            <button type="button" onClick={exportDraft}>
+            <button type="button" disabled={saving} onClick={exportDraft}>
               <Download size={15} />
-              Download backup
+              {handle ? "Export profile text" : "Download backup"}
             </button>
-            <button type="button" onClick={() => importRef.current?.click()}>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => importRef.current?.click()}
+            >
               <Upload size={15} />
               Import backup
             </button>
@@ -637,7 +902,7 @@ export function ProfileStudio() {
         <aside className="studio-preview">
           <div className="preview-heading">
             <span>Your profile, coming together.</span>
-            <span>LOCAL DRAFT</span>
+            <span>{handle ? "PROFILE PREVIEW" : "LOCAL DRAFT"}</span>
           </div>
           <div
             className="progress-track"
@@ -652,53 +917,60 @@ export function ProfileStudio() {
           <p className="completion-note">
             {completed} of 7 profile details added
           </p>
-          <MiniProfile draft={draft} onPreview={() => save(true)} />
+          <MiniProfile
+            draft={draft}
+            claimed={Boolean(handle)}
+            photo={photo}
+            onPreview={handle ? undefined : () => save("preview")}
+          />
           <p className="studio-preview-note">
             <Fingerprint size={19} />
             Your profile is about you. Your workplace is one chapter in the
             story.
           </p>
-          <div className="draft-tools">
-            <Dialog
-              title="Clear your local draft?"
-              trigger={
-                <>
-                  <Trash2 size={14} />
-                  Clear draft
-                </>
-              }
-              buttonClass="text-link"
-            >
-              <p className="dialog-intro">
-                This removes the draft saved in this browser and clears the
-                editor. Download a backup first if you want to keep it.
-              </p>
-              <button
-                className="button button-dark full"
-                onClick={(e) => {
-                  try {
-                    localStorage.removeItem(DRAFT_KEY);
-                    setDraft(emptyDraft);
-                    setErrors({});
-                    setDirty(false);
-                    setStatus({
-                      message: "Your local draft has been cleared.",
-                    });
-                    e.currentTarget.closest("dialog")?.close();
-                  } catch {
-                    setStatus({
-                      message:
-                        "The draft could not be cleared. Please try again.",
-                      error: true,
-                    });
-                    e.currentTarget.closest("dialog")?.close();
-                  }
-                }}
+          {!handle && (
+            <div className="draft-tools">
+              <Dialog
+                title="Clear your local draft?"
+                trigger={
+                  <>
+                    <Trash2 size={14} />
+                    Clear draft
+                  </>
+                }
+                buttonClass="text-link"
               >
-                Clear this device’s draft
-              </button>
-            </Dialog>
-          </div>
+                <p className="dialog-intro">
+                  This removes the draft saved in this browser and clears the
+                  editor. Download a backup first if you want to keep it.
+                </p>
+                <button
+                  className="button button-dark full"
+                  onClick={(e) => {
+                    try {
+                      localStorage.removeItem(DRAFT_KEY);
+                      setDraft(emptyDraft);
+                      setErrors({});
+                      setDirty(false);
+                      setStatus({
+                        message: "Your local draft has been cleared.",
+                      });
+                      e.currentTarget.closest("dialog")?.close();
+                    } catch {
+                      setStatus({
+                        message:
+                          "The draft could not be cleared. Please try again.",
+                        error: true,
+                      });
+                      e.currentTarget.closest("dialog")?.close();
+                    }
+                  }}
+                >
+                  Clear this device’s draft
+                </button>
+              </Dialog>
+            </div>
+          )}
         </aside>
       </div>
     </div>

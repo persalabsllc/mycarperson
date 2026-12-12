@@ -9,7 +9,10 @@ import {
   Fingerprint,
   ArrowUpRight,
 } from "lucide-react";
-import { profiles, averageRating, initials } from "@/lib/profiles";
+import { CustomerReviews } from "@/components/customer-reviews";
+import { findPublicPerson } from "@/lib/published-directory";
+import { exampleCard } from "@/lib/public-people";
+import { profiles, initials } from "@/lib/profiles";
 import { Avatar } from "@/components/profile-card";
 import { PreviewNote } from "@/components/shell";
 import {
@@ -19,19 +22,21 @@ import {
 } from "@/components/profile-actions";
 
 type Props = { params: Promise<{ slug: string }> };
-export function generateStaticParams() {
-  return profiles.map((p) => ({ slug: p.slug }));
-}
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const person = profiles.find((p) => p.slug === slug);
+  const sample = profiles.find((p) => p.slug === slug);
+  const person = sample || (await findPublicPerson(slug))?.card;
+  if (!person)
+    return {
+      title: "Person not found",
+      robots: { index: false, follow: false },
+    };
   return {
-    title: person
-      ? `${person.name} — ${person.role} (Example)`
-      : "Person not found",
-    description: person
-      ? `Example profile: ${person.name}, ${person.role} in ${person.city}, ${person.state}. ${person.headline}`
-      : "This profile is not available.",
+    title: `${person.name} — ${person.role}${sample ? " (Example)" : ""}`,
+    description: `${sample ? "Example profile. " : ""}${person.name}, ${person.role} in ${person.city}, ${person.state}. ${person.headline}`,
+    robots: { index: !sample, follow: !sample },
   };
 }
 function Stars({ rating }: { rating: number }) {
@@ -51,8 +56,19 @@ function Stars({ rating }: { rating: number }) {
 
 export default async function ProfilePage({ params }: Props) {
   const { slug } = await params;
-  const person = profiles.find((p) => p.slug === slug);
-  if (!person) notFound();
+  const sample = profiles.find((p) => p.slug === slug);
+  const published = sample ? null : await findPublicPerson(slug);
+  const card = sample ? exampleCard(sample) : published?.card;
+  const details = sample || published?.member.draft;
+  if (!card || !details) notFound();
+  const person = { ...card, phone: details.phone, email: details.email };
+  const history = sample?.experience || [
+    {
+      title: person.role,
+      company: person.dealership,
+      dates: "Current workplace",
+    },
+  ];
   const first = person.name.split(" ")[0];
   return (
     <div className="page-width inner-page">
@@ -61,10 +77,12 @@ export default async function ProfilePage({ params }: Props) {
         <ChevronRight size={13} />
         <span>{person.name}</span>
       </div>
-      <PreviewNote>
-        This is a fictional example profile. Reviews, work history, and contact
-        details are for demonstration.
-      </PreviewNote>
+      {sample && (
+        <PreviewNote>
+          This is a fictional example profile with illustrative reviews, work
+          history, and contact details.
+        </PreviewNote>
+      )}
       <div className="profile-cover">
         <div>
           <span className="eyebrow">THE PERSON BEHIND THE PROFILE</span>
@@ -75,7 +93,12 @@ export default async function ProfilePage({ params }: Props) {
       <div className="profile-layout">
         <div className="profile-main">
           <section className="profile-identity">
-            <Avatar name={person.name} color={person.color} large />
+            <Avatar
+              name={person.name}
+              color={person.color}
+              photo={person.photoUrl}
+              large
+            />
             <h1>{person.name}</h1>
             <p className="profile-role">
               {person.role} at <strong>{person.dealership}</strong>
@@ -87,13 +110,20 @@ export default async function ProfilePage({ params }: Props) {
               </span>
               <span>
                 <BriefcaseBusiness size={16} />
-                {person.years} years in automotive
+                {person.years === 0
+                  ? "New to automotive"
+                  : `${person.years} ${person.years === 1 ? "year" : "years"} in automotive`}
               </span>
-              <span className="rating">
-                <Star size={15} fill="currentColor" />
-                <strong>{averageRating(person.reviews)}</strong> ·{" "}
-                {person.reviews.length} sample reviews
-              </span>
+              <a className="rating" href="#reviews">
+                {person.reviewCount > 0 && (
+                  <>
+                    <Star size={15} fill="currentColor" />
+                    <strong>{person.rating}</strong> ·{" "}
+                  </>
+                )}
+                {person.reviewCount || "No"} {person.sample && "sample "}
+                {person.reviewCount === 1 ? "review" : "reviews"}
+              </a>
             </div>
             <div className="tag-row">
               {person.specialties.map((s) => (
@@ -104,79 +134,89 @@ export default async function ProfilePage({ params }: Props) {
             </div>
           </section>
           <nav className="profile-tabs" aria-label="Profile sections">
-            <a href="#about">About {first}</a>
-            <a href="#reviews">Reviews ({person.reviews.length})</a>
+            {(details.bio || person.brands.length > 0 || sample) && (
+              <a href="#about">About {first}</a>
+            )}
+            <a href="#reviews">Reviews ({person.reviewCount})</a>
             <a href="#experience">Experience</a>
           </nav>
-          <section className="profile-content-section" id="about">
-            <h2>A little about me</h2>
-            <p>{person.bio}</p>
-            <dl className="detail-pairs">
-              <div>
-                <dt>BRANDS I KNOW</dt>
-                <dd>
-                  <div className="tag-row">
-                    {person.brands.map((b) => (
-                      <span className="tag" key={b}>
-                        {b}
-                      </span>
-                    ))}
+          {(details.bio || person.brands.length > 0 || sample) && (
+            <section className="profile-content-section" id="about">
+              <h2>A little about me</h2>
+              {details.bio && <p>{details.bio}</p>}
+              <dl className="detail-pairs">
+                {person.brands.length > 0 && (
+                  <div>
+                    <dt>BRANDS I KNOW</dt>
+                    <dd>
+                      <div className="tag-row">
+                        {person.brands.map((b) => (
+                          <span className="tag" key={b}>
+                            {b}
+                          </span>
+                        ))}
+                      </div>
+                    </dd>
                   </div>
-                </dd>
-              </div>
-              <div>
-                <dt>LET’S TALK IN</dt>
-                <dd>{person.languages.join(" · ")}</dd>
-              </div>
-            </dl>
-          </section>
-          <section className="profile-content-section" id="reviews">
-            <div className="reviews-heading">
-              <h2>From the driver’s seat</h2>
-              <ReviewForm name={person.name} />
-            </div>
-            <div className="reviews-summary">
-              <span className="review-score">
-                {averageRating(person.reviews)}
-              </span>
-              <div>
-                <Stars
-                  rating={Math.round(Number(averageRating(person.reviews)))}
-                />
-                <p>
-                  {person.reviews.length} illustrative reviews · Not verified
-                  customer feedback
-                </p>
-              </div>
-            </div>
-            {person.reviews.map((review) => (
-              <article className="review" key={review.name}>
-                <div className="review-top">
-                  <span className="review-initial" aria-hidden="true">
-                    {initials(review.name)}
-                  </span>
-                  <div className="review-author">
-                    <strong>{review.name}</strong>
-                    <p>
-                      {new Intl.DateTimeFormat("en-US", {
-                        month: "long",
-                        day: "numeric",
-                        year: "numeric",
-                        timeZone: "UTC",
-                      }).format(new Date(review.date))}
-                    </p>
+                )}
+                {sample && (
+                  <div>
+                    <dt>LET’S TALK IN</dt>
+                    <dd>{sample.languages.join(" · ")}</dd>
                   </div>
-                  <Stars rating={review.rating} />
+                )}
+              </dl>
+            </section>
+          )}
+          {sample ? (
+            <section className="profile-content-section" id="reviews">
+              <div className="reviews-heading">
+                <h2>From the driver’s seat</h2>
+                <ReviewForm name={person.name} />
+              </div>
+              <div className="reviews-summary">
+                <span className="review-score">{person.rating}</span>
+                <div>
+                  <Stars rating={Math.round(Number(person.rating))} />
+                  <p>
+                    {sample.reviews.length} illustrative reviews · Not verified
+                    customer feedback
+                  </p>
                 </div>
-                <h3>{review.title}</h3>
-                <p>{review.body}</p>
-                <span className="tag">{review.experience} · Sample</span>
-              </article>
-            ))}
-          </section>
+              </div>
+              {sample.reviews.map((review) => (
+                <article className="review" key={review.name}>
+                  <div className="review-top">
+                    <span className="review-initial" aria-hidden="true">
+                      {initials(review.name)}
+                    </span>
+                    <div className="review-author">
+                      <strong>{review.name}</strong>
+                      <p>
+                        {new Intl.DateTimeFormat("en-US", {
+                          month: "long",
+                          day: "numeric",
+                          year: "numeric",
+                          timeZone: "UTC",
+                        }).format(new Date(review.date))}
+                      </p>
+                    </div>
+                    <Stars rating={review.rating} />
+                  </div>
+                  <h3>{review.title}</h3>
+                  <p>{review.body}</p>
+                  <span className="tag">{review.experience} · Sample</span>
+                </article>
+              ))}
+            </section>
+          ) : (
+            published && (
+              <CustomerReviews reviews={published.reviews} />
+            )
+          )}
           <section className="profile-content-section" id="experience">
             <h2>My road so far</h2>
-            {person.experience.map((item) => (
+            {history.map((item) => (
               <div className="timeline-item" key={item.company + item.dates}>
                 <h3>{item.title}</h3>
                 <p>{item.company}</p>
@@ -195,7 +235,7 @@ export default async function ProfilePage({ params }: Props) {
               first.
             </p>
             <Link className="text-link" href="/studio">
-              Create your draft <ArrowUpRight size={17} />
+              Build your profile <ArrowUpRight size={17} />
             </Link>
           </div>
         </aside>

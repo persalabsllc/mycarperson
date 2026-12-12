@@ -6,6 +6,15 @@ export const SAVED_KEY = "mycarperson.saved.v1";
 export const reservedSlugs = new Set([
   "api",
   "admin",
+  "account",
+  "examples",
+  "review",
+  "reviews",
+  "moderation",
+  "help",
+  "photo",
+  "invite",
+  "invitations",
   "studio",
   "preview",
   "saved",
@@ -131,6 +140,9 @@ export function makeVCard(
     "BEGIN:VCARD",
     "VERSION:3.0",
     `FN:${escapeVCard(profile.name)}`,
+    // A structured name is required in vCard 3.0. Keep the member's own name
+    // intact rather than guessing which words are a family or given name.
+    `N:;${escapeVCard(profile.name)};;;`,
     `ORG:${escapeVCard(profile.dealership)}`,
     `TITLE:${escapeVCard(profile.role)}`,
     ...(profile.phone ? [`TEL;TYPE=WORK:${escapeVCard(profile.phone)}`] : []),

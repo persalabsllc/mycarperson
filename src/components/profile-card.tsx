@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { MapPin, ArrowUpRight, Star, Bookmark, Check } from "lucide-react";
-import { Profile, initials, averageRating } from "@/lib/profiles";
+import type { DirectoryPerson } from "@/lib/public-people";
+import { initials } from "@/lib/profiles";
 import { useSavedPeople } from "./saved-provider";
 
 export function Avatar({
   name,
   color,
   large = false,
+  photo,
 }: {
   name: string;
   color: string;
+  photo?: string;
   large?: boolean;
 }) {
   return (
@@ -19,12 +22,16 @@ export function Avatar({
       className={`avatar color-${color} ${large ? "avatar-large" : ""}`}
       aria-hidden="true"
     >
-      {initials(name)}
+      {photo ? (
+        <img src={photo} alt="" loading={large ? "eager" : "lazy"} />
+      ) : (
+        initials(name)
+      )}
     </span>
   );
 }
 
-export function ProfileCard({ person }: { person: Profile }) {
+export function ProfileCard({ person }: { person: DirectoryPerson }) {
   const { saved, toggle, ready } = useSavedPeople();
   const isSaved = saved.includes(person.slug);
   return (
@@ -43,8 +50,12 @@ export function ProfileCard({ person }: { person: Profile }) {
       </div>
       <div className="person-card-body">
         <div className="avatar-row">
-          <Avatar name={person.name} color={person.color} />
-          <span className="sample-tag">Example profile</span>
+          <Avatar
+            name={person.name}
+            color={person.color}
+            photo={person.photoUrl}
+          />
+          {person.sample && <span className="sample-tag">Example profile</span>}
         </div>
         <Link className="person-name" href={`/${person.slug}`}>
           <h3>{person.name}</h3>
@@ -65,12 +76,18 @@ export function ProfileCard({ person }: { person: Profile }) {
         </div>
         <div className="person-card-bottom">
           <span className="rating">
-            <Star size={15} fill="currentColor" />
-            <strong>{averageRating(person.reviews)}</strong>
-            <span>
-              ({person.reviews.length} sample{" "}
-              {person.reviews.length === 1 ? "review" : "reviews"})
-            </span>
+            {person.reviewCount ? (
+              <>
+                <Star size={15} fill="currentColor" />
+                <strong>{person.rating}</strong>
+                <span>
+                  ({person.reviewCount} {person.sample && "sample "}
+                  {person.reviewCount === 1 ? "review" : "reviews"})
+                </span>
+              </>
+            ) : (
+              "No reviews yet"
+            )}
           </span>
           <span>{person.years} yrs</span>
         </div>

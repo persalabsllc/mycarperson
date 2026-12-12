@@ -15,18 +15,33 @@ import {
   X,
   Fingerprint,
 } from "lucide-react";
-import { findProfiles, roles } from "@/lib/profiles";
+import type { DirectoryPerson } from "@/lib/public-people";
+import { filterPeople, roles } from "@/lib/profiles";
 import { ProfileCard } from "./profile-card";
 import { PreviewNote } from "./shell";
 
 const icons = [UserRound, UsersRound, Wrench, WalletCards, Wrench];
-export function Directory() {
+export function Directory({
+  members,
+  examples = false,
+}: {
+  members: DirectoryPerson[];
+  examples?: boolean;
+}) {
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState("");
   const [search, setSearch] = useState({ query: "", location: "" });
   const [role, setRole] = useState("All people");
   const [sort, setSort] = useState("name");
-  const people = findProfiles(search.query, search.location, role, sort);
+  const people = filterPeople(
+    members,
+    (person) => person.reviewCount,
+    search.query,
+    search.location,
+    role,
+    sort,
+  );
+  const cities = [...new Set(members.map((person) => person.city))].slice(0, 3);
   const filtered = Boolean(
     search.query || search.location || role !== "All people",
   );
@@ -97,20 +112,22 @@ export function Directory() {
               Find my person <ArrowRight size={19} />
             </button>
           </form>
-          <div className="hero-search-hint">
-            <span>Try a city:</span>
-            {["New Bern", "Raleigh", "Wilmington"].map((city) => (
-              <button
-                key={city}
-                onClick={() => {
-                  setLocation(city);
-                  setSearch({ query, location: city });
-                }}
-              >
-                {city}
-              </button>
-            ))}
-          </div>
+          {cities.length > 0 && (
+            <div className="hero-search-hint">
+              <span>Try a city:</span>
+              {cities.map((city) => (
+                <button
+                  key={city}
+                  onClick={() => {
+                    setLocation(city);
+                    setSearch({ query, location: city });
+                  }}
+                >
+                  {city}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </section>
       <section
@@ -120,7 +137,11 @@ export function Directory() {
         <div className="directory-heading">
           <div>
             <span className="eyebrow">MAKE A CONNECTION</span>
-            <h2 id="directory-heading">Great people. All in one place.</h2>
+            <h2 id="directory-heading">
+              {examples
+                ? "Explore the example profiles."
+                : "Great people. All in one place."}
+            </h2>
           </div>
           <Link className="text-link" href="/for-professionals">
             In the car business? <ArrowUpRight size={18} />
@@ -142,7 +163,14 @@ export function Directory() {
             );
           })}
         </div>
-        <PreviewNote />
+        {examples && (
+          <PreviewNote>
+            These six fictional profiles show what you can publish.{" "}
+            <Link className="text-link" href="/">
+              Browse the member directory
+            </Link>
+          </PreviewNote>
+        )}
         <div className="results-toolbar">
           <p aria-live="polite">
             <strong>{people.length}</strong>{" "}
@@ -161,7 +189,7 @@ export function Directory() {
             <select value={sort} onChange={(e) => setSort(e.target.value)}>
               <option value="name">Name: A–Z</option>
               <option value="experience">Most experience</option>
-              <option value="reviews">Most sample reviews</option>
+              <option value="reviews">Most reviews</option>
             </select>
           </label>
         </div>
@@ -174,15 +202,36 @@ export function Directory() {
         ) : (
           <div className="empty-state">
             <Search size={32} />
-            <h3>No matches just yet.</h3>
+            <h3>
+              {members.length
+                ? "No matches just yet."
+                : "Be the first car person here."}
+            </h3>
             <p>
-              Try a different name, city, or specialty. This preview has six
-              example profiles in North Carolina.
+              {members.length
+                ? "Try another name, city, or specialty."
+                : "Claim your profile so customers can find you here by name, workplace, or specialty."}
             </p>
-            <button className="button button-dark" onClick={reset}>
-              See all people
-            </button>
+            {members.length ? (
+              <button className="button button-dark" onClick={reset}>
+                See all people
+              </button>
+            ) : (
+              <Link
+                className="button button-dark"
+                href="/account?mode=register"
+              >
+                Claim your profile <ArrowRight size={17} />
+              </Link>
+            )}
           </div>
+        )}
+        {!examples && (
+          <p className="directory-examples">
+            <Link className="text-link" href="/examples">
+              Explore example profiles <ArrowUpRight size={16} />
+            </Link>
+          </p>
         )}
       </section>
       <section className="ownership-band page-width">

@@ -13,7 +13,8 @@ import {
   Phone,
   MapPin,
 } from "lucide-react";
-import { type Profile } from "@/lib/profiles";
+import type { ContactPerson } from "@/lib/public-people";
+import { publicLink } from "@/lib/public-link";
 import { makeVCard } from "@/lib/draft";
 import { useSavedPeople } from "./saved-provider";
 import { Dialog } from "./dialog";
@@ -29,20 +30,20 @@ export function downloadText(content: string, filename: string, type: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function ShareProfile({ person }: { person: Profile }) {
+export function ShareProfile({ person }: { person: ContactPerson }) {
   const [qr, setQr] = useState("");
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState("");
   async function prepare() {
-    const link = new URL(`/${person.slug}`, window.location.origin).toString();
+    const link = publicLink(`/${person.slug}`);
     setUrl(link);
     setStatus("");
     try {
       const QRCode = await import("qrcode");
       setQr(
         await QRCode.toDataURL(link, {
-          width: 420,
-          margin: 2,
+          width: 768,
+          margin: 4,
           color: { dark: "#132034", light: "#ffffff" },
         }),
       );
@@ -76,13 +77,13 @@ export function ShareProfile({ person }: { person: Profile }) {
     >
       <div className="qr-block">
         <p>
-          Share {person.name.split(" ")[0]}’s example profile, or scan the code
-          to open it on another device.
+          Share {person.name.split(" ")[0]}’s {person.sample && "example "}
+          profile, or scan the code to open it on another device.
         </p>
         {qr ? (
           <Image
             src={qr}
-            alt={`QR code for ${person.name}'s example profile`}
+            alt={`QR code for ${person.name}'s profile`}
             width={210}
             height={210}
             unoptimized
@@ -109,7 +110,7 @@ export function ShareProfile({ person }: { person: Profile }) {
   );
 }
 
-export function ContactCard({ person }: { person: Profile }) {
+export function ContactCard({ person }: { person: ContactPerson }) {
   const { saved, toggle, ready } = useSavedPeople();
   const isSaved = saved.includes(person.slug);
   const [status, setStatus] = useState("");
@@ -133,14 +134,11 @@ export function ContactCard({ person }: { person: Profile }) {
         onClick={() => {
           try {
             downloadText(
-              makeVCard(
-                person,
-                new URL(`/${person.slug}`, window.location.origin).toString(),
-              ),
-              `${person.slug}-example.vcf`,
+              makeVCard(person, publicLink(`/${person.slug}`)),
+              `${person.slug}${person.sample ? "-example" : ""}.vcf`,
               "text/vcard;charset=utf-8",
             );
-            setStatus("Example contact card downloaded.");
+            setStatus("Contact card downloaded.");
           } catch {
             setStatus(
               "We couldn't download the contact card. Please try again.",
@@ -149,17 +147,33 @@ export function ContactCard({ person }: { person: Profile }) {
         }}
       >
         <Download size={17} />
-        Download sample contact
+        {person.sample ? "Download sample contact" : "Download contact card"}
       </button>
       <div className="contact-items">
-        <div>
-          <Phone size={15} />
-          <span>{person.phone}</span>
-        </div>
-        <div>
-          <Mail size={15} />
-          <span>{person.email}</span>
-        </div>
+        {person.phone &&
+          (person.sample ? (
+            <div>
+              <Phone size={15} />
+              <span>{person.phone}</span>
+            </div>
+          ) : (
+            <a href={`tel:${person.phone.replace(/[^+\d]/g, "")}`}>
+              <Phone size={15} />
+              {person.phone}
+            </a>
+          ))}
+        {person.email &&
+          (person.sample ? (
+            <div>
+              <Mail size={15} />
+              <span>{person.email}</span>
+            </div>
+          ) : (
+            <a href={`mailto:${person.email}`}>
+              <Mail size={15} />
+              {person.email}
+            </a>
+          ))}
         <div>
           <MapPin size={15} />
           <span>
@@ -168,8 +182,8 @@ export function ContactCard({ person }: { person: Profile }) {
         </div>
       </div>
       <div className="contact-footnote">
-        Example contact details. Saved people stay on this device; no account is
-        required in this preview.
+        {person.sample && "Example contact details. "}Saved people stay on this
+        device.
       </div>
       {status && (
         <p className="status-text" role="status">

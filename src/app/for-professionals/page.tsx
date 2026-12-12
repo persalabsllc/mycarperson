@@ -10,7 +10,10 @@ import {
   UsersRound,
 } from "lucide-react";
 import { Avatar } from "@/components/profile-card";
-export const metadata = { title: "A home for your automotive reputation" };
+export const metadata = {
+  title: "A home for your automotive reputation",
+  robots: { index: true, follow: true },
+};
 
 export default function ProfessionalsPage() {
   return (
@@ -30,11 +33,11 @@ export default function ProfessionalsPage() {
               You’re the one answering the questions, earning the trust, and
               handing over the keys. Put your name at the center of your story.
             </p>
-            <Link className="button button-lime" href="/studio">
-              Start building your profile <ArrowUpRight size={19} />
+            <Link className="button button-lime" href="/account?mode=register">
+              Claim your profile <ArrowUpRight size={19} />
             </Link>
             <small>
-              Try the profile studio. No account needed for a local draft.
+              Choose a public handle, then publish from your profile studio.
             </small>
           </div>
           <div className="pro-profile">
@@ -58,7 +61,7 @@ export default function ProfessionalsPage() {
               <BriefcaseBusiness size={20} />
               <span>Your career, across rooftops</span>
             </div>
-            <div className="mini-link">mycarperson.com/your-name</div>
+            <div className="mini-link">/your-name</div>
           </div>
         </div>
       </section>
@@ -93,9 +96,9 @@ export default function ProfessionalsPage() {
             </div>
             <h3>A reputation with room to grow.</h3>
             <p>
-              We’re building toward customer reviews and career history
-              connected to your profile, with a separate space for professional
-              opportunities.
+              Invite customers to review their experience with you. When you
+              change workplaces, your reviews and your shareable profile stay
+              together.
             </p>
           </article>
         </div>
@@ -109,24 +112,29 @@ export default function ProfessionalsPage() {
             With a bigger road ahead.
           </h2>
           <p>
-            Explore the profile experience now. Member accounts and live
-            publishing are the next step, followed by the professional network.
+            Claim your handle, publish your profile, and start collecting
+            customer reviews. Connections and private career opportunities are
+            on the roadmap.
           </p>
         </div>
         <ul className="roadmap-list">
           <li>
             <span>Profile studio & local drafts</span>
             <span className="roadmap-status current">
-              <Check size={11} /> Available to try
+              <Check size={11} /> Available
             </span>
           </li>
           <li>
             <span>Member accounts & public publishing</span>
-            <span className="roadmap-status">Next</span>
+            <span className="roadmap-status current">
+              <Check size={11} /> Available
+            </span>
           </li>
           <li>
-            <span>Live reviews & verification</span>
-            <span className="roadmap-status">Planned</span>
+            <span>Invited customer reviews</span>
+            <span className="roadmap-status current">
+              <Check size={11} /> Available
+            </span>
           </li>
           <li>
             <span>Messaging & professional connections</span>

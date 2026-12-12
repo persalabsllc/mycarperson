@@ -8,7 +8,6 @@ import {
   type ReactNode,
 } from "react";
 import { SAVED_KEY } from "@/lib/draft";
-import { profiles } from "@/lib/profiles";
 
 const Context = createContext<{
   saved: string[];
@@ -29,7 +28,9 @@ export function SavedProvider({ children }: { children: ReactNode }) {
           setSaved(
             raw.filter(
               (v): v is string =>
-                typeof v === "string" && profiles.some((p) => p.slug === v),
+                typeof v === "string" &&
+                v.length <= 50 &&
+                /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v),
             ),
           );
       } catch {
