@@ -142,8 +142,8 @@ export default function ProfessionalsPage() {
             </span>
           </li>
           <li>
-            <span>Private messaging & colleague recommendations</span>
-            <span className="roadmap-status">Planned</span>
+            <span>Connection messaging & coworker recommendations</span>
+            <span className="roadmap-status current"><Check size={11} /> Available</span>
           </li>
           <li>
             <span>Private career opportunities</span>

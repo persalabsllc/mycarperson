@@ -1,5 +1,7 @@
 import "server-only";
 import postgres from "postgres";
+import { ensureMessageSchema } from "./message-schema";
+import { ensureRecommendationSchema } from "./recommendation-schema";
 
 let connection: ReturnType<typeof postgres> | undefined;
 let initialized: Promise<void> | undefined;
@@ -44,6 +46,8 @@ export async function database() {
         account_collection text GENERATED ALWAYS AS ('accounts'::text) STORED,
         FOREIGN KEY (account_collection, member_id) REFERENCES mcp_records(collection, record_key) ON DELETE CASCADE
       )`;
+      await ensureMessageSchema(tx);
+      await ensureRecommendationSchema(tx);
       await tx`CREATE TABLE IF NOT EXISTS mcp_photos (
         digest text PRIMARY KEY, jpeg bytea NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
       )`;

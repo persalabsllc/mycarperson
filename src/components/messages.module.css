@@ -1,0 +1,51 @@
+.page { max-width: 840px; min-height: 55vh; padding-bottom: 64px; }
+.heading, .peerHeader { display: flex; align-items: center; gap: 14px; padding: 24px 0; }
+.heading { justify-content: space-between; flex-wrap: wrap; }
+.heading h1, .peerHeader h1 { font-size: clamp(1.65rem, 4vw, 2.4rem); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.peerHeader :global(.avatar), .inboxRow :global(.avatar) { width: 46px; height: 46px; flex-shrink: 0; }
+.peerHeader > div { min-width: 0; }
+.back { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: .9rem; }
+.back:hover { color: var(--blue); }
+.empty { border: 1px solid var(--line); border-radius: 16px; padding: clamp(24px, 5vw, 44px); }
+.empty > svg { color: var(--blue); margin-bottom: 12px; }
+.empty h2 { font-size: 1.2rem; }
+.empty p { margin: .3rem 0 1rem; color: var(--muted); }
+.inbox, .messages { list-style: none; padding: 0; margin: 0; }
+.inbox { border: 1px solid var(--line); border-radius: 14px; }
+.inbox li + li { border-top: 1px solid var(--line); }
+.inboxRow { display: flex; align-items: center; gap: 12px; padding: 16px 18px; }
+.inboxRow:hover { background: var(--paper); border-radius: 14px; }
+.inboxBody { min-width: 0; flex: 1; }
+.inboxBody strong, .inboxBody p { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inboxBody p, .inboxMeta time { color: var(--muted); }
+.inboxBody p { font-size: .9rem; }
+.inboxMeta { display: grid; justify-items: end; gap: 4px; font-size: .76rem; }
+.unread { color: var(--blue-dark); background: #edf2ff; border-radius: 20px; font-weight: 700; padding: 2px 9px; }
+.thread { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.paging { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+.log { min-height: 125px; max-height: min(57dvh, 590px); overflow-y: auto; padding: 18px; }
+.log:focus-visible { outline-offset: -3px; }
+.firstMessage { color: var(--muted); padding: 15px 0; }
+.messages { display: flex; flex-direction: column; gap: 18px; }
+.messages li { max-width: 82%; min-width: 0; }
+.messages p { white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 13px; padding: 10px 14px; }
+.messages time { display: block; margin: 3px 4px 0; font-size: .73rem; color: var(--muted); }
+.theirs { align-self: flex-start; }
+.theirs p { background: var(--paper); }
+.mine { align-self: flex-end; }
+.mine p { color: white; background: var(--blue-dark); }
+.mine time { text-align: end; }
+.composer { border-top: 1px solid var(--line); padding: 15px 18px; }
+.composer label { display: block; margin-bottom: 7px; font-size: .875rem; font-weight: 650; }
+.composer textarea { display: block; width: 100%; resize: vertical; min-height: 65px; max-height: 36vh; padding: 10px 12px; border: 1px solid #c8d1dd; border-radius: 8px; color: var(--ink); }
+.sendControls { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
+.counter, .error { font-size: .8rem; }
+.counter { color: var(--muted); }
+.error { color: #a02d32; margin-top: 8px; }
+@media (max-width: 540px) {
+  .inboxRow { padding: 12px; gap: 8px; flex-wrap: wrap; }
+  .inboxMeta { max-width: 105px; text-align: end; font-size: .7rem; }
+  .inboxRow > svg { display: none; }
+  .log, .composer { padding: 12px; }
+  .messages li { max-width: 90%; }
+}

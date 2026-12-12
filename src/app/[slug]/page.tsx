@@ -9,6 +9,7 @@ import {
   Fingerprint,
   ArrowUpRight,
 } from "lucide-react";
+import { publicRecommendations } from "@/lib/recommendations";
 import { getRelationship } from "@/lib/network";
 import { ConnectionControls } from "@/components/connection-controls";
 import networkStyles from "@/components/network.module.css";
@@ -69,7 +70,9 @@ export default async function ProfilePage({ params }: Props) {
   const person = { ...card, phone: details.phone, email: details.email };
   const history = published ? workTimeline(published.member.draft) : sample?.experience ?? [];
   const first = person.name.split(" ")[0];
-  const relationship = sample ? null : await getRelationship(person.slug);
+  const [relationship, recommendations] = published
+    ? await Promise.all([getRelationship(person.slug), publicRecommendations(published.member.accountId)])
+    : [null, []];
   return (
     <div className="page-width inner-page">
       <div className="breadcrumbs">
@@ -224,7 +227,7 @@ export default async function ProfilePage({ params }: Props) {
                 <Link className="text-link" href="/studio#work-history">Edit work history</Link>
               )}
             </div>
-            <WorkTimeline entries={history} />
+            <WorkTimeline entries={history} recommendations={recommendations} own={relationship?.status === "self"} />
           </section>
         </div>
         <aside className="profile-aside">

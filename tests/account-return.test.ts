@@ -2,10 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { accountReturnPath } from "../src/lib/account-return";
 
-test("network sign-in resumes only on the private network or a member profile", () => {
-  assert.equal(accountReturnPath("/account/network"), "/account/network");
-  assert.equal(accountReturnPath("/taylor-pilot"), "/taylor-pilot");
-  for (const invalid of [undefined, ["/taylor-pilot"], "//example.org", "/\\example.org", "/account", "/account/network/extra", "/abc?x=1", "/abc#x", "/%2fexample.org", "/abc\n"]) {
-    assert.equal(accountReturnPath(invalid), null);
-  }
+test("sign-in resumes at a member profile, a private inbox, a conversation or a specific job", () => {
+  for (const path of [
+    "/account/network", "/account/messages", "/account/messages/taylor-pilot", "/account/recommendations",
+    "/account/recommendations?job=011aecc8-0e9a-4a81-a37f-625bc3d23300", "/taylor-pilot",
+  ]) assert.equal(accountReturnPath(path), path);
+
+  for (const invalid of [
+    undefined, ["/taylor-pilot"], "//example.org", "/\\example.org", "/account", "/account/network/extra",
+    "/abc?x=1", "/abc#x", "/%2fexample.org", "/abc\n", "/account/messages//example.org",
+    "/account/messages/%2F%2Fevil.example", "/account/recommendations?job=wrong",
+    "/account/recommendations?job=011aecc8-0e9a-4a81-a37f-625bc3d23300&next=elsewhere",
+  ]) assert.equal(accountReturnPath(invalid), null);
 });

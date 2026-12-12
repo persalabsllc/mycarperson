@@ -53,7 +53,7 @@ export function AccountPanel({ owner, mode, defaultHandle, returnTo }: { owner: 
         </details>
         <details className={styles.security} open={result.form === "close" || undefined}>
           <summary>Close account</summary>
-          <p className={styles.description}>Closing your account permanently removes your profile, its reviews, and its invitations. Your QR code will stop opening a profile, and the handle cannot be claimed again.</p>
+          <p className={styles.description}>Closing your account permanently removes your profile, its reviews and invitations, your recommendations, and your message history for both participants. Your QR code will stop opening a profile, and the handle cannot be claimed again.</p>
           <form action={action}>
             <input type="hidden" name="mode" value="close" />
             <div className="form-field">
@@ -74,7 +74,7 @@ export function AccountPanel({ owner, mode, defaultHandle, returnTo }: { owner: 
   return (
     <section className={styles.panel}>
       <h1>{titles[mode]}</h1>
-      <p className={styles.description}>{register ? "Choose the handle that customers will use to find you, even when you change dealerships." : recover ? "Use your saved recovery code to set a new password." : returnTo === "/account/network" ? "Sign in to manage your professional network." : returnTo ? "Sign in to return to this professional’s profile." : "Sign in to manage your profile and customer reviews."}</p>
+      <p className={styles.description}>{register ? "Choose the handle that customers will use to find you, even when you change dealerships." : recover ? "Use your saved recovery code to set a new password." : returnTo?.startsWith("/account/") ? "Sign in to return to your member area." : returnTo ? "Sign in to return to this professional’s profile." : "Sign in to manage your profile and customer reviews."}</p>
       <form action={action}>
         <input type="hidden" name="mode" value={mode} />
         {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}

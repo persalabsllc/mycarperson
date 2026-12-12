@@ -3,6 +3,7 @@ import { ArrowUpRight, UsersRound } from "lucide-react";
 import { getNetwork } from "@/lib/network";
 import type { NetworkPerson } from "@/lib/connection-types";
 import { Avatar } from "@/components/profile-card";
+import { MemberActivityLinks } from "@/components/member-activity-links";
 import { InviteColleague } from "@/components/invite-colleague";
 import { ConnectionControls } from "@/components/connection-controls";
 import styles from "@/components/network.module.css";
@@ -37,6 +38,7 @@ export default async function NetworkPage() {
       {data.viewer === "published" && <Link className="button button-blue compact" href="/"><UsersRound size={17} /> Find professionals</Link>}
     </header>
     {data.viewer === "published" ? <>
+      <nav className="studio-section-links" aria-label="Member tools"><MemberActivityLinks /></nav>
       <PeopleList title="Received requests" group="incoming" people={data.incoming} empty="You have no incoming requests." />
       <PeopleList title="Connections" group="connected" people={data.connections} empty="Find a professional in the directory and choose Connect on their profile." />
       <PeopleList title="Sent requests" group="outgoing" people={data.outgoing} empty="You have no pending outgoing requests." />

@@ -5,6 +5,7 @@ import { getCurrentAccount } from "@/lib/auth";
 import { draftSchema, type ProfileDraft } from "@/lib/draft";
 import { savePhoto } from "@/lib/photo-store";
 import { normalizePhoto } from "@/lib/profile-photo";
+import { archiveChangedJobs } from "@/lib/recommendations";
 import { mutateState } from "@/lib/store";
 
 type PublishResult =
@@ -74,6 +75,7 @@ export async function publishProfile(
         publishedAt: existing?.publishedAt ?? nextVersion,
         updatedAt: nextVersion,
       };
+      if (existing) await archiveChangedJobs(tx, account.id, existing.draft.workHistory ?? [], record.draft.workHistory);
       if (existing) Object.assign(existing, record);
       else state.profiles.push(record);
       return { ok: true, updatedAt: nextVersion };
@@ -84,6 +86,7 @@ export async function publishProfile(
     revalidatePath("/");
     revalidatePath("/" + account.handle);
     revalidatePath("/studio");
+    revalidatePath("/account/recommendations");
   }
   return result;
 }

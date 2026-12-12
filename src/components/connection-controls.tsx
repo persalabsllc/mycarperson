@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { Check, Clock3, Pencil, UserPlus, UsersRound } from "lucide-react";
+import { Check, Clock3, MessageSquare, Pencil, UserPlus, UsersRound } from "lucide-react";
 import { connectionAction } from "@/app/account/network/actions";
 import type { Relationship } from "@/lib/connection-types";
 import styles from "./network.module.css";
@@ -46,9 +46,14 @@ export function ConnectionControls({ handle, status, revision, inNetwork = false
         <button name="action" value="accept" className="button button-blue compact" disabled={pending}>Accept</button>
         <button name="action" value="decline" className="button button-outline compact" disabled={pending}>Decline</button>
       </>}
+      {status === "connected" && (
+        <Link href={`/account/messages/${handle}`} className="button button-blue compact" prefetch={false}>
+          <MessageSquare size={15} aria-hidden="true" /> Message
+        </Link>
+      )}
       {status === "connected" && (inNetwork
         ? <button name="action" value="disconnect" className="button button-outline compact" disabled={pending}
-            onClick={event => { if (!window.confirm("Remove this person from your network?")) event.preventDefault(); }}>
+            onClick={event => { if (!window.confirm("Remove this connection? Your conversation will be hidden for both of you until you reconnect.")) event.preventDefault(); }}>
             Remove connection
           </button>
         : <><span className={styles.state}><Check size={16} /> Connected</span><Link className="text-link" href="/account/network">My network</Link></>)}

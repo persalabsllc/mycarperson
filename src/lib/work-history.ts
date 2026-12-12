@@ -26,6 +26,11 @@ function normalized(value: string) {
   return value.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+export function samePositionIdentity(a: WorkPosition, b: WorkPosition) {
+  return a.start === b.start && normalized(a.title) === normalized(b.title) &&
+    normalized(a.company) === normalized(b.company);
+}
+
 export const workHistorySchema = z.array(positionSchema).max(maximumPositions).superRefine((positions, ctx) => {
   const ids = new Set<string>();
   const entries = new Set<string>();

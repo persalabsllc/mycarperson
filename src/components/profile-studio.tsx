@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { MemberActivityLinks } from "./member-activity-links";
 import { publishProfile } from "@/app/studio/actions";
 import { prepareProfilePhoto } from "./prepare-profile-photo";
 import type { MemberProfile } from "@/lib/member-profile-types";
@@ -230,10 +231,14 @@ export function ProfileStudio({
   handle,
   published,
   incomingRequests = 0,
+  unreadMessages = 0,
+  pendingRecommendations = 0,
 }: {
   handle?: string;
   published?: MemberProfile | null;
   incomingRequests?: number;
+  unreadMessages?: number;
+  pendingRecommendations?: number;
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState<ProfileDraft>(
@@ -581,6 +586,9 @@ export function ProfileStudio({
             <ArrowRight aria-hidden="true" size={14} />
           </a>
         )}
+        {handle && version && (
+          <MemberActivityLinks unreadMessages={unreadMessages} pendingRecommendations={pendingRecommendations} />
+        )}
       </nav>
       {handle && localDraft && (
         <div className="draft-tools">
@@ -820,7 +828,8 @@ export function ProfileStudio({
               </div>
             </section>
             <WorkHistoryEditor positions={draft.workHistory ?? []} errors={errors} onChange={updateHistory}
-              currentRole={draft.role} currentWorkplace={draft.dealership} />
+              currentRole={draft.role} currentWorkplace={draft.dealership}
+              publishedPositions={published?.draft.workHistory} />
             <section className="studio-section" id="contact-details">
               <div className="section-title">
                 <h2>Contact details</h2>
