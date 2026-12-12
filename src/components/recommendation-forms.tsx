@@ -40,7 +40,11 @@ export function RequestRecommendationForm({ jobs, contacts, preferredJob }: {
   const [job, setJob] = useState(jobs.some(job => job.id === preferredJob) ? preferredJob! : jobs.length === 1 ? jobs[0].id : "");
   const [handle, setHandle] = useState("");
   const [label, setLabel] = useState("");
-  return <form action={action} className={styles.form}>
+  const [invitationFor, setInvitationFor] = useState("");
+  return <form action={action} className={styles.form} onSubmit={() => {
+    const position = jobs.find(position => position.id === job);
+    setInvitationFor(position ? `${label.trim()} · ${position.title} at ${position.company} (${position.dates})` : "");
+  }}>
     <div className="form-field">
       <label htmlFor="recommend-job">Job on your profile</label>
       <select id="recommend-job" name="jobId" value={job} onChange={event => setJob(event.target.value)} required>
@@ -73,7 +77,10 @@ export function RequestRecommendationForm({ jobs, contacts, preferredJob }: {
       {pending ? "Creating request…" : channel === "external" ? "Create private link" : "Send request"}
     </button>
     <Feedback result={result} />
-    {result.path && <PrivateLink path={result.path} />}
+    {result.path && !pending && <div>
+      <p className={styles.invitationFor}>{invitationFor}</p>
+      <PrivateLink path={result.path} />
+    </div>}
   </form>;
 }
 
