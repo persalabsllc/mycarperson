@@ -429,7 +429,7 @@ export function ProfileStudio({
       if (destination === "preview") router.push("/preview");
       else if (destination)
         router.push(
-          `/account?mode=${destination}&handle=${encodeURIComponent(valid.slug)}`,
+          `/account?mode=${destination}&returnTo=%2Fstudio&handle=${encodeURIComponent(valid.slug)}`,
         );
     } catch {
       setStatus({
@@ -543,7 +543,7 @@ export function ProfileStudio({
           <span>
             <Link
               className="text-link"
-              href="/account?mode=register"
+              href="/account?mode=register&returnTo=%2Fstudio"
               onClick={(event) => {
                 if (dirty) {
                   event.preventDefault();
@@ -556,7 +556,7 @@ export function ProfileStudio({
             {" or "}
             <Link
               className="text-link"
-              href="/account?mode=login"
+              href="/account?mode=login&returnTo=%2Fstudio"
               onClick={(event) => {
                 if (dirty) {
                   event.preventDefault();

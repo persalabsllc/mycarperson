@@ -17,6 +17,12 @@ const titles = {
 export function AccountPanel({ owner, mode, defaultHandle, returnTo }: { owner: SignedInAccount | null; mode: Mode; defaultHandle: string; returnTo: string | null }) {
   const [result, action, pending] = useActionState(accountAction, {});
   const [handle, setHandle] = useState(defaultHandle);
+  function accountLink(nextMode: Mode) {
+    const query = new URLSearchParams({ mode: nextMode });
+    if (returnTo) query.set("returnTo", returnTo);
+    if (defaultHandle) query.set("handle", defaultHandle);
+    return "/account?" + query.toString();
+  }
   if (result.closed) {
     return (
       <section className={styles.panel} aria-live="polite">
@@ -27,12 +33,15 @@ export function AccountPanel({ owner, mode, defaultHandle, returnTo }: { owner: 
     );
   }
   if (result.recoveryCode) {
+    const destination = result.continueTo ?? "/studio";
+    const label = destination === "/studio" ? "I’ve saved it. Open my studio"
+      : destination === "/account/feed" ? "I’ve saved it. Open Across the Lot" : "I’ve saved it. Continue";
     return (
       <section className={styles.panel} aria-live="polite">
         <h1>Save your recovery code</h1>
         <p className={styles.description}>Store this one-time code with your password for <strong>@{result.handle}</strong>. You’ll need it if you forget your password.</p>
         <code className={styles.code}>{result.recoveryCode}</code>
-        <Link className="button button-blue full" href="/studio">I’ve saved it. Open my studio</Link>
+        <Link className="button button-blue full" href={destination}>{label}</Link>
       </section>
     );
   }
@@ -74,7 +83,7 @@ export function AccountPanel({ owner, mode, defaultHandle, returnTo }: { owner: 
   return (
     <section className={styles.panel}>
       <h1>{titles[mode]}</h1>
-      <p className={styles.description}>{register ? "Choose the handle that customers will use to find you, even when you change dealerships." : recover ? "Use your saved recovery code to set a new password." : returnTo?.startsWith("/account/") ? "Sign in to return to your member area." : returnTo ? "Sign in to return to this professional’s profile." : "Sign in to manage your profile and customer reviews."}</p>
+      <p className={styles.description}>{register ? "Choose the handle that customers will use to find you, even when you change dealerships." : recover ? "Use your saved recovery code to set a new password." : returnTo === "/studio" ? "Sign in to return to your profile studio." : returnTo?.startsWith("/account/") ? "Sign in to return to your member area." : returnTo ? "Sign in to return to this professional’s profile." : "Sign in to your MyCarPerson account."}</p>
       <form action={action}>
         <input type="hidden" name="mode" value={mode} />
         {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
@@ -96,9 +105,9 @@ export function AccountPanel({ owner, mode, defaultHandle, returnTo }: { owner: 
         <button type="submit" className="button button-blue full" disabled={pending}>{pending ? "Please wait…" : register ? "Claim my handle" : recover ? "Reset password" : "Sign in"}</button>
       </form>
       <div className={styles.links}>
-        {mode !== "register" && <Link href="/account?mode=register">Claim a profile</Link>}
-        {mode !== "login" && <Link href="/account?mode=login">Sign in</Link>}
-        {mode !== "recover" && <Link href="/account?mode=recover">Forgot password?</Link>}
+        {mode !== "register" && <Link href={accountLink("register")}>Claim a profile</Link>}
+        {mode !== "login" && <Link href={accountLink("login")}>Sign in</Link>}
+        {mode !== "recover" && <Link href={accountLink("recover")}>Forgot password?</Link>}
         <Link href="/privacy">Privacy</Link>
       </div>
     </section>

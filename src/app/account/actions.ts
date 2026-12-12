@@ -1,6 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { memberLanding } from "@/lib/member-landing";
 import { accountReturnPath } from "@/lib/account-return";
 import { redirect } from "next/navigation";
 import {
@@ -17,6 +18,7 @@ import { mutateState, readByField, readDocument } from "@/lib/store";
 export interface AccountResult {
   error?: string;
   recoveryCode?: string;
+  continueTo?: string;
   handle?: string;
   closed?: boolean;
   form?: "close" | "rotate";
@@ -56,7 +58,7 @@ async function register(data: FormData, handle: string) {
     state.sessions = addSession(state.sessions, session.row);
   }, ["accounts", "sessions", "retiredHandles"]);
   await signInCookie(session.token);
-  return { recoveryCode, handle };
+  return { recoveryCode, handle, continueTo: accountReturnPath(field(data, "returnTo")) ?? "/studio" };
 }
 
 async function logIn(data: FormData, handle: string) {
@@ -66,6 +68,7 @@ async function logIn(data: FormData, handle: string) {
   if (!password || !(await checkPassword(password, account?.passwordHash)) || !account) {
     throw new AccountError(credentialsError);
   }
+  const destination = await memberLanding(account.id, field(data, "returnTo"));
   const session = newSession(account.id);
   await mutateState((state) => {
     const current = state.accounts.find((row) => row.id === account.id);
@@ -73,6 +76,7 @@ async function logIn(data: FormData, handle: string) {
     state.sessions = addSession(state.sessions, session.row);
   }, ["accounts", "sessions"]);
   await signInCookie(session.token);
+  return destination;
 }
 
 async function recover(data: FormData, handle: string) {
@@ -83,6 +87,7 @@ async function recover(data: FormData, handle: string) {
   if (!/^[a-f0-9]{40}$/.test(provided) || !matchesDigest(provided, account?.recoveryHash) || !account) {
     throw new AccountError(credentialsError);
   }
+  const destination = await memberLanding(account.id, field(data, "returnTo"));
   const passwordHash = await hashPassword(password);
   const recoveryCode = newRecoveryCode();
   const session = newSession(account.id);
@@ -94,7 +99,7 @@ async function recover(data: FormData, handle: string) {
     state.sessions = addSession(state.sessions.filter((row) => row.accountId !== account.id), session.row);
   }, ["accounts", "sessions"]);
   await signInCookie(session.token);
-  return { recoveryCode, handle };
+  return { recoveryCode, handle, continueTo: destination };
 }
 
 async function reauthenticate(data: FormData, operation: "rotate" | "close") {
@@ -141,6 +146,7 @@ async function rotateCode(data: FormData) {
 
 export async function accountAction(_previous: AccountResult, data: FormData): Promise<AccountResult> {
   const mode = field(data, "mode", 12);
+  let destination: string;
   try {
     if (mode === "close") return await closeAccount(data);
     if (mode === "rotate") return await rotateCode(data);
@@ -150,11 +156,11 @@ export async function accountAction(_previous: AccountResult, data: FormData): P
     await limitAuthRequests(mode, handle);
     if (mode === "register") return await register(data, handle);
     if (mode === "recover") return await recover(data, handle);
-    await logIn(data, handle);
+    destination = await logIn(data, handle);
   } catch (error) {
     return { ...resultFor(error), form: mode === "close" || mode === "rotate" ? mode : undefined };
   }
-  redirect(accountReturnPath(field(data, "returnTo")) ?? "/studio");
+  redirect(destination);
 }
 
 export async function logout() {

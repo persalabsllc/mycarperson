@@ -16,6 +16,7 @@ npm run build
 
 ## Member and customer flows
 
+- On ordinary sign-in, published members land on Across the Lot and unpublished members land in Profile Studio. A sign-in started from a supported member link resumes that destination.
 - At `/account?mode=register`, claim a handle, create a password and save the one-time recovery code. The founder handle `kyle` requires a private claim code whose SHA-256 hex digest is configured in the production variable `MYCARPERSON_KYLE_CLAIM_SHA256`.
 - The **My profile** shortcut in the header opens the signed-in member’s published profile. Members preparing their first profile land in the studio.
 - At `/studio`, edit a profile, add a photo, preview changes and publish. Existing local drafts can be imported. A published handle is permanent. Use Work history to record positions, dates and optional descriptions. Reopen the studio to change a workplace, contact information or photo.

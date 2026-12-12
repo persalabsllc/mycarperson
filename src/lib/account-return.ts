@@ -1,6 +1,6 @@
 import { draftSchema } from "./draft";
 
-const destinations = new Set(["/account/network", "/account/messages", "/account/recommendations", "/account/feed", "/account/profile",
+const destinations = new Set(["/studio", "/account/network", "/account/messages", "/account/recommendations", "/account/feed", "/account/profile",
   "/account/careers", "/account/careers/new", "/account/careers/referrals", "/account/careers?view=mine", "/account/careers?view=responses"]);
 const jobId = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
 
