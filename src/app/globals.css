@@ -429,32 +429,15 @@ select:focus-visible {
   font-size: 1.75rem;
   letter-spacing: -0.045em;
 }
-.role-filters {
+.directory-filters {
   display: flex;
-  gap: 9px;
   flex-wrap: wrap;
-  margin-bottom: 23px;
-}
-.filter-chip {
-  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  border: 1px solid var(--line);
-  background: white;
-  border-radius: 8px;
-  min-height: 43px;
-  padding: 9px 14px;
-  font-size: 0.875rem;
-  transition: background 0.15s;
+  gap: 6px 18px;
+  min-width: 0;
 }
-.filter-chip:hover {
-  background: var(--paper);
-}
-.filter-chip.active {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: white;
-}
+.directory-filters .sort-control select { max-width: min(215px, 60vw); }
+.mobile-contact-actions { display: none; }
 .preview-note {
   display: flex;
   align-items: center;
@@ -1846,12 +1829,6 @@ select:focus-visible {
   .footer-note {
     max-width: 200px;
   }
-  .role-filters {
-    gap: 7px;
-  }
-  .filter-chip {
-    padding-inline: 10px;
-  }
 }
 @media (width < 64rem) {
   .mobile-toggle {
@@ -2092,18 +2069,6 @@ select:focus-visible {
   .directory-heading .eyebrow {
     font-size: 0.75rem;
   }
-  .role-filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 7px;
-    margin-bottom: 14px;
-  }
-  .filter-chip {
-    white-space: nowrap;
-    flex-shrink: 0;
-    padding-inline: 12px;
-    font-size: 0.8125rem;
-  }
   .preview-note {
     align-items: flex-start;
     gap: 6px;
@@ -2214,6 +2179,24 @@ select:focus-visible {
     min-height: 38px;
     gap: 5px;
   }
+  .profile-cover .cover-share,
+  .desktop-contact-download,
+  .contact-items .desktop-contact-channel { display: none; }
+  .mobile-contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 13px 0 15px;
+  }
+  .mobile-contact-actions .button {
+    flex: 1 1 auto;
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px;
+    font-size: .85rem;
+  }
+  .mobile-contact-actions .status-text { flex-basis: 100%; order: 1; }
+  .results-toolbar { flex-wrap: wrap; gap: 10px; }
   .profile-layout {
     display: flex;
     flex-direction: column;

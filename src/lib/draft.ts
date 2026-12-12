@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { roles } from "./profiles";
 import { workHistorySchema } from "./work-history";
 
 export const DRAFT_KEY = "mycarperson.profile-draft.v1";
@@ -54,7 +53,8 @@ export const draftSchema = z.object({
       (s) => !reservedSlugs.has(s),
       "This address is reserved. Try another.",
     ),
-  role: z.enum(roles),
+  role: z.string().trim().min(2, "Enter your job title.").max(80, "Use up to 80 characters.")
+    .regex(/^[^\u0000-\u001f\u007f]*$/u, "Enter your job title on one line."),
   dealership: z.string().trim().min(2, "Enter your workplace.").max(100),
   city: z.string().trim().min(2, "Enter your city.").max(80),
   state: z

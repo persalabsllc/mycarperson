@@ -31,7 +31,7 @@ import {
   type ProfileDraft,
   makeVCard,
 } from "@/lib/draft";
-import { roles } from "@/lib/profiles";
+import { roleGroups, roles } from "@/lib/profiles";
 import { Avatar } from "./profile-card";
 import { PreviewNote } from "./shell";
 import { downloadText } from "./profile-actions";
@@ -230,12 +230,14 @@ export function MiniProfile({
 export function ProfileStudio({
   handle,
   published,
+  invitedBy,
   incomingRequests = 0,
   unreadMessages = 0,
   pendingRecommendations = 0,
 }: {
   handle?: string;
   published?: MemberProfile | null;
+  invitedBy?: string;
   incomingRequests?: number;
   unreadMessages?: number;
   pendingRecommendations?: number;
@@ -251,6 +253,7 @@ export function ProfileStudio({
   const [version, setVersion] = useState(published?.updatedAt ?? null);
   const [localDraft, setLocalDraft] = useState<ProfileDraft | null>(null);
   const [errors, setErrors] = useState<Errors>({});
+  const [enteringTitle, setEnteringTitle] = useState(false);
   const [ready, setReady] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [status, setStatus] = useState<{ message: string; error?: boolean }>({
@@ -334,6 +337,7 @@ export function ProfileStudio({
   }
 
   function loadDraft(data: ProfileDraft) {
+    setEnteringTitle(false);
     setDraft(current => ({ ...data, slug: handle ?? data.slug, workHistory: data.workHistory ?? current.workHistory ?? [] }));
     setErrors({});
     setDirty(true);
@@ -384,7 +388,8 @@ export function ProfileStudio({
         message:
           "Your profile is live. Open it to share your link or download your QR code.",
       });
-      router.refresh();
+      if (invitedBy) router.push("/invite/pending");
+      else router.refresh();
     } catch {
       setStatus({
         message:
@@ -519,6 +524,9 @@ export function ProfileStudio({
     <div className="page-width inner-page">
       <div className="page-heading">
         <h1>Profile studio</h1>
+        {invitedBy && <p>{invitedBy} invited you to connect. {published
+          ? <Link className="text-link" href="/invite/pending">Review invitation</Link>
+          : "After you publish, you can review the invitation."}</p>}
       </div>
       <div className="preview-note">
         <span className="preview-label">
@@ -640,13 +648,25 @@ export function ProfileStudio({
                   <label htmlFor="draft-role">Your role *</label>
                   <select
                     id="draft-role"
-                    value={draft.role}
-                    onChange={(e) => update("role", e.target.value)}
+                    value={enteringTitle || !roles.includes(draft.role) ? "" : draft.role}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setEnteringTitle(value === "");
+                      update("role", value);
+                    }}
                   >
-                    {roles.map((role) => (
-                      <option key={role}>{role}</option>
-                    ))}
+                    {roleGroups.map(group => <optgroup label={group.name} key={group.name}>
+                      {group.titles.map(title => <option key={title}>{title}</option>)}
+                    </optgroup>)}
+                    <option value="">Other job title</option>
                   </select>
+                  {(enteringTitle || !roles.includes(draft.role)) && <>
+                    <label htmlFor="draft-custom-role">Job title</label>
+                    <input id="draft-custom-role" value={draft.role} maxLength={80} autoComplete="organization-title"
+                      onChange={event => update("role", event.target.value)} aria-invalid={Boolean(errors.role)}
+                      aria-describedby={errors.role ? "draft-role-error" : undefined} />
+                  </>}
+                  {errors.role && <span className="field-error" id="draft-role-error">{errors.role}</span>}
                 </div>
                 <div className="wide form-field">
                   <label htmlFor="draft-slug">Your profile address *</label>

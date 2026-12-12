@@ -1,0 +1,82 @@
+.page { max-width: 1020px; min-height: 58vh; }
+.hero { padding: clamp(23px, 4vw, 38px); border-radius: 15px; color: white; background: var(--navy); }
+.hero > span, .private { display: flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 650; }
+.hero > span { color: var(--lime); }
+.hero h1, .roomHeader h1 { font-size: clamp(2rem,4vw,2.8rem); letter-spacing: -.05em; overflow-wrap: anywhere; }
+.hero h1 { margin: 6px 0 4px; }
+.hero p { color: #dae1ea; }
+.lobby, .roomLayout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(250px, 1fr); gap: 16px; align-items: start; }
+.panel, .chat { min-width: 0; border: 1px solid var(--line); border-radius: 13px; }
+.panel { padding: clamp(16px, 2.5vw, 23px); }
+.hero + .panel, .lobby { margin-top: 16px; }
+.panel h2, .chat h2 { font-size: 1.17rem; letter-spacing: -.03em; margin: 0 0 12px; }
+.panel h3 { margin: 17px 0 5px; font-size: .9rem; }
+.empty, .invitation p { color: var(--muted); font-size: .89rem; }
+.list, .messages { list-style: none; margin: 0; padding: 0; }
+.list li + li { border-top: 1px solid var(--line); }
+.roomLink, .invitation, .memberRow, .roomHeader, .chatHead, .byline, .links, .tools, .back { display: flex; align-items: center; gap: 10px; }
+.roomLink { padding: 13px 3px; color: var(--ink); }
+.roomLink > svg:first-child { color: var(--blue); }
+.roomLink strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.roomLink:hover strong, .memberRow > a:hover { color: var(--blue-dark); text-decoration: underline; }
+.invitation, .memberRow { justify-content: space-between; flex-wrap: wrap; padding: 8px 0; }
+.invitation strong, .memberRow a, .memberRow span, .byline a { overflow-wrap: anywhere; }
+.control { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+.field, .shareForm label, .composer > label { display: grid; gap: 5px; width: 100%; font-size: .87rem; font-weight: 650; }
+.field input, .field select, .shareForm select, .composer textarea { min-width: 0; width: 100%; min-height: 42px; border: 1px solid #c8d1dd; border-radius: 8px; padding: 8px 10px; color: var(--ink); background: white; font-size: .94rem; }
+.hint { color: #58687c; font-size: .8rem; }
+.link, .links a { font-size: .86rem; color: var(--blue-dark); font-weight: 650; }
+.link:hover, .links a:hover, .quiet:hover, .share summary:hover { text-decoration: underline; }
+.quiet, .share summary, .attach, .back { color: #375778; background: none; border: 0; display: inline-flex; align-items: center; gap: 6px; padding: 3px 2px; min-height: 36px; cursor: pointer; font-weight: 650; font-size: .85rem; }
+.error, .ok { width: 100%; margin: 5px 0; font-size: .85rem; overflow-wrap: anywhere; }
+.error { color: #a02d32; }
+.ok { color: #285b3f; }
+.back { font-size: .88rem; }
+.roomHeader { justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin: 12px 0 22px; }
+.private { color: var(--muted); margin-bottom: 5px; }
+.members { min-width: 0; display: grid; gap: 12px; }
+.memberRow { font-size: .9rem; }
+.memberRow .quiet { font-size: .77rem; }
+.chatHead { flex-wrap: wrap; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 14px 17px; }
+.chatHead h2 { margin: 0; }
+.transcript { min-height: 120px; max-height: min(56dvh, 550px); overflow: auto; padding: 15px; }
+.messages { display: flex; flex-direction: column; gap: 13px; }
+.mine, .theirs { min-width: 0; max-width: 90%; }
+.mine { align-self: flex-end; }
+.theirs { align-self: flex-start; }
+.byline { gap: 4px 8px; flex-wrap: wrap; font-size: .78rem; }
+.byline a { font-weight: 680; }
+.byline time { font-size: .72rem; color: var(--muted); }
+.bubble { width: fit-content; max-width: 100%; min-width: 0; background: var(--paper); margin-top: 3px; border-radius: 9px; padding: 9px 12px; }
+.mine .bubble { margin-left: auto; background: #eaf0ff; }
+.bubble p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.photo { display: block; max-width: 100%; max-height: 288px; height: auto; border-radius: 6px; object-fit: contain; }
+.bubble p + a .photo { margin-top: 8px; }
+.download { display: inline-flex; max-width: 100%; align-items: center; gap: 7px; color: var(--blue-dark); text-decoration: underline; overflow-wrap: anywhere; }
+.sharedCard { border-left: 2px solid #7794bf; padding-left: 10px; overflow-wrap: anywhere; }
+.sharedCard > span { display: block; font-size: .74rem; color: var(--muted); }
+.sharedCard > strong, .sharedCard > a { font-weight: 680; font-size: .91rem; }
+.sharedCard p { font-size: .88rem; }
+.composer, .picker { border-top: 1px solid var(--line); padding: 14px 17px; }
+.composer textarea { margin: 5px 0 7px; resize: vertical; }
+.composer .tools { justify-content: space-between; flex-wrap: wrap; }
+.composer .hint { margin-top: 5px; }
+.attach { position: relative; border: 1px solid #c8d1dd; border-radius: 7px; padding: 6px 11px; overflow: hidden; }
+.attach input { width: 100%; height: 100%; position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.attach:focus-within, .share summary:focus-visible { outline: 3px solid #567dff; outline-offset: 3px; }
+.filename { width: fit-content; max-width: 100%; display: flex; align-items: center; gap: 5px; overflow-wrap: anywhere; margin-top: 7px; padding: 2px 6px; border-radius: 6px; background: var(--paper); font-size: .85rem; }
+.filename button { display: inline-flex; align-items: center; border: 0; background: transparent; min-height: 30px; }
+.share summary { list-style: none; }
+.share summary::-webkit-details-marker { display: none; }
+.shareForm { display: grid; gap: 7px; justify-items: start; min-width: 0; margin: 7px 0; padding: 12px; background: var(--paper); border-radius: 9px; }
+.links { flex-wrap: wrap; }
+@media(max-width: 750px) {
+  .lobby, .roomLayout { grid-template-columns: minmax(0, 1fr); }
+  .field input, .field select, .shareForm select, .composer textarea { font-size: 1rem; }
+  .hero { border-radius: 12px; }
+  .roomHeader { margin-bottom: 14px; }
+  .quiet, .share summary, .attach { min-height: 44px; }
+  .transcript, .composer, .picker, .chatHead { padding: 12px; }
+}
+.owner { display: inline-block; margin-left: 7px; color: var(--muted); font-size: .74rem; }
+.invitation { scroll-margin-top: 85px; }

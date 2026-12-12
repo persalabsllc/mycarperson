@@ -1,11 +1,17 @@
-export const roles = [
-  "Sales consultant",
-  "Sales manager",
-  "Service advisor",
-  "Finance manager",
-  "Technician",
-] as const;
-export type Role = (typeof roles)[number];
+import { matchesPlace, normalizePlace } from "./us-states";
+
+export const roleGroups = [
+  { name: "Sales", titles: ["Sales consultant", "Sales manager", "General sales manager", "Internet sales manager", "Fleet sales manager"] },
+  { name: "Business development (BDC)", titles: ["BDC representative", "BDC manager"] },
+  { name: "Finance and accounting", titles: ["Finance manager", "Finance director", "Accountant", "Accounting clerk", "Accounting manager", "Controller", "Office manager", "Title clerk"] },
+  { name: "Service", titles: ["Service advisor", "Service manager", "Service director", "Technician", "Shop foreman", "Warranty administrator"] },
+  { name: "Parts", titles: ["Parts advisor", "Parts counterperson", "Parts manager"] },
+  { name: "Collision and detail", titles: ["Collision estimator", "Collision technician", "Collision manager", "Detailer"] },
+  { name: "Dealership leadership", titles: ["General manager", "Owner", "Partner", "Dealer principal", "Fixed operations director"] },
+];
+export const roles = roleGroups.flatMap(group => group.titles);
+const groupByTitle = new Map(roleGroups.flatMap(group => group.titles.map(title => [title, group.name] as const)));
+export type Role = string;
 
 export type Review = {
   name: string;
@@ -331,15 +337,15 @@ export function filterPeople<T extends Searchable>(
   sort = "name",
 ) {
   const q = query.trim().toLocaleLowerCase();
-  const place = location.trim().toLocaleLowerCase();
+  const place = normalizePlace(location);
   const result = records.filter(
     (p) =>
       (!q ||
-        [p.name, p.dealership, p.role, ...p.brands, ...p.specialties]
+        [p.name, p.dealership, p.role, groupByTitle.get(p.role), ...p.brands, ...p.specialties]
           .join(" ")
           .toLocaleLowerCase()
           .includes(q)) &&
-      (!place || `${p.city} ${p.state}`.toLocaleLowerCase().includes(place)) &&
+      matchesPlace(p.city, p.state, place) &&
       (role === "All people" || p.role === role),
   );
   return result.sort((a, b) =>

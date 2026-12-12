@@ -16,7 +16,7 @@ export async function JobReferrals({ jobId }: { jobId: string }) {
     </section>}
     {data.owner && <section className={s.panel}><h2>Introductions</h2>
       {!data.introductions.length && <p>Colleagues who accept an introduction will appear here.</p>}
-      {data.introductions.map(i => <article key={i.id} className={s.card}>
+      {data.introductions.map(i => <article id={`referral-${i.id}`} key={i.id} className={s.card}>
         <h3><Link className="text-link" href={`/${i.handle}`}>{i.name}</Link></h3>
         <p>Recommended by {i.referrer}</p>
         {i.note && <blockquote className={s.quote}>{i.note}</blockquote>}

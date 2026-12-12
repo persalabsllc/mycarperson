@@ -1,0 +1,23 @@
+.page { width: min(100% - 2rem, 42rem); margin: 2.5rem auto 5rem; }
+.page h1 { line-height: 1.13; margin: .75rem 0 .5rem; font-size: clamp(2rem, 6vw, 3rem); }
+.page h2, .share p, .success p { margin: 0; }
+.page p, .share p { line-height: 1.55; }
+.back, .page a:not(:global(.button)) { color: #264aac; }
+.role { font-weight: 650; }
+.form, .share, .success { display: grid; gap: 1rem; }
+.form, .empty, .item, .success { margin-top: 1.25rem; padding: clamp(1.1rem, 4vw, 1.8rem); border: 1px solid #d8dfe7; border-radius: 1rem; background: #fff; }
+.form label, .share label { display: grid; gap: .35rem; font-size: .94rem; font-weight: 650; }
+.form input:not([type=checkbox]), .form select, .form textarea, .share input { background: #fff; border-radius: .5rem; border: 1px solid #9aa7b8; font: inherit; font-weight: 400; padding: .65rem .75rem; width: 100%; }
+.form textarea { resize: vertical; }
+.form .consent { display: flex; align-items: flex-start; gap: .65rem; font-weight: 450; }
+.consent input { margin-top: .35rem; flex-shrink: 0; width: 1rem; height: 1rem; }
+.form .hint { margin: -.65rem 0 0; font-size: .8rem; color: #526276; }
+.form button { justify-self: start; }
+.actions, .heading { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.heading { justify-content: space-between; }
+.heading span { font-size: .8rem; color: #334f75; background: #eef3fa; padding: .25rem .6rem; border-radius: 2rem; }
+.item { overflow-wrap: anywhere; }
+.item time { font-size: .8rem; color: #526276; }
+.need { white-space: pre-wrap; }
+.remove { border: 0; background: transparent; color: #963936; text-decoration: underline; padding: .55rem; cursor: pointer; }
+.error { color: #a02c26; }

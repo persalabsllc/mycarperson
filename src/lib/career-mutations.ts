@@ -80,7 +80,8 @@ export async function submitJobResponse(actor: string, id: string, revision: str
       if (existing.note === note && existing.status !== "withdrawn") return;
       expectRevision(revision, existing.revision);
       const status = existing.status === "withdrawn" ? "submitted" : existing.status;
-      await tx`UPDATE mcp_job_responses SET note=${note},status=${status},revision=${randomUUID()},updated_at=now()
+      await tx`UPDATE mcp_job_responses SET created_at=CASE WHEN status='withdrawn' THEN now() ELSE created_at END,
+        note=${note},status=${status},revision=${randomUUID()},updated_at=now()
         WHERE job_id=${id} AND applicant_id=${actor}`;
     } else {
       expectRevision(revision, "");
@@ -100,7 +101,7 @@ export async function removeJobResponse(actor: string, id: string, revision: str
       WHERE job_id=${id} AND applicant_id=${actor}`;
     if (!response || response.status === "withdrawn") return;
     expectRevision(revision, response.revision);
-    await tx`UPDATE mcp_job_responses SET note='',reply='',status='withdrawn',revision=${randomUUID()},updated_at=now()
+    await tx`UPDATE mcp_job_responses SET note='',reply='',status='withdrawn',hiring_updated_at=NULL,revision=${randomUUID()},updated_at=now()
       WHERE job_id=${id} AND applicant_id=${actor}`;
   });
 }
@@ -119,7 +120,7 @@ export async function updateJobResponse(actor: string, jobId: string, responseId
     const nextReply = reply ?? response.reply;
     if (status === response.status && nextReply === response.reply) return;
     expectRevision(revision, response.revision);
-    await tx`UPDATE mcp_job_responses SET status=${status},reply=${nextReply},revision=${randomUUID()},updated_at=now()
+    await tx`UPDATE mcp_job_responses SET status=${status},reply=${nextReply},hiring_updated_at=now(),revision=${randomUUID()},updated_at=now()
       WHERE id=${responseId} AND job_id=${jobId}`;
   });
 }

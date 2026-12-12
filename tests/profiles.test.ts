@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   profiles,
   findProfiles,
+  filterPeople,
   averageRating,
   initials,
 } from "../src/lib/profiles";
@@ -109,4 +110,29 @@ test("vCard escapes control characters and does not invent a draft public URL", 
   assert.equal(card.includes("\r\nURL:"), false);
   assert.equal(card.includes("\r\nTEL;"), false);
   assert.ok(card.endsWith("END:VCARD\r\n"));
+});
+
+test("directory location matches a displayed city and state, a state name, or an abbreviation", () => {
+  const alex = "alex-morgan";
+  for (const place of ["New Bern, NC", " New   Bern NC ", "New Bern, n.c.", "New Bern, North Carolina"]) {
+    assert.deepEqual(findProfiles("", place, "All people").map(person => person.slug), [alex]);
+  }
+  assert.equal(findProfiles("", "north carolina", "All people").length, profiles.length);
+  assert.equal(findProfiles("", "NC", "All people").length, profiles.length);
+  assert.equal(findProfiles("", "CA", "All people").length, 0);
+  assert.equal(findProfiles("", "New Bern, SC", "All people").length, 0);
+});
+
+test("established, newly listed and custom professional titles survive publication validation and draft import", () => {
+  for (const role of ["Sales consultant", "Technician", "BDC manager", "Accounting clerk", "General manager",
+    "Service manager", "Collision estimator", "Owner", "Partner", "Parts manager", "EV battery specialist"]) {
+    const profile = { ...valid, role };
+    assert.equal(draftSchema.parse(profile).role, role);
+    assert.equal(parseDraft(JSON.stringify(profile))?.role, role);
+    assert.deepEqual(filterPeople([{ ...profiles[0], role }], () => 0, role, "", role).map(p => p.role), [role]);
+  }
+  assert.equal(filterPeople([{ ...profiles[0], role: "Controller" }], () => 0, "accounting", "", "All people").length, 1);
+  for (const role of ["", "x".repeat(81), "Service\nmanager", "Sales\u0000manager"]) {
+    assert.equal(draftSchema.safeParse({ ...valid, role }).success, false);
+  }
 });

@@ -44,7 +44,8 @@ export async function decideReferral(actor: string, id: string, revision: string
       if (prior) throw new ReferralError("You already have an introduction for this job.");
       if (note.length > 800) throw new ReferralError("Keep your note to 800 characters.");
     }
-    await tx`UPDATE mcp_job_referrals SET state=${next}, revision=${randomUUID()}, candidate_note=${decision === "accept" ? note : ""} WHERE id=${id}`;
+    await tx`UPDATE mcp_job_referrals SET state=${next}, introduced_at=CASE WHEN ${next}::text='introduced' THEN now() ELSE introduced_at END,
+      revision=${randomUUID()}, candidate_note=${decision === "accept" ? note : ""} WHERE id=${id}`;
     return String(row.job_id);
   });
 }

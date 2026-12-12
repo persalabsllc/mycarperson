@@ -8,7 +8,7 @@ export function CustomerReviews({ reviews }: { reviews: PublicReview[] }) {
     <div className="reviews-heading"><h2 id="customer-review-title">Customer reviews</h2></div>
     {reviews.length === 0 ? <p className={styles.muted}>No customer reviews yet.</p> :
       <><p className={styles.muted}>Submitted through individual customer invitations.</p>
-        {reviews.map(review => <article className="review" key={review.id}>
+        {reviews.map(review => <article id={`review-${review.id}`} className="review" key={review.id}>
           <div className="review-top">
             <span className="review-initial" aria-hidden="true">{initials(review.name)}</span>
             <div className="review-author"><strong>{review.name}</strong>

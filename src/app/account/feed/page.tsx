@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUp, BriefcaseBusiness, LockKeyhole, UsersRound } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, BriefcaseBusiness, DoorOpen, LockKeyhole, UsersRound } from "lucide-react";
+import { ActivitySummary } from "@/components/activity-summary";
 import { FeedComposer } from "@/components/feed-actions";
 import { FeedActivityList } from "@/components/feed-activity";
 import { getNetworkFeed } from "@/lib/feed";
@@ -22,6 +23,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
       <h1>Across the Lot</h1>
       <p className={styles.intro}>Updates and job openings from your automotive connections.</p>
       {viewer === "published" && <nav className={styles.nav} aria-label="Related member tools">
+        <Link href="/account/break-rooms"><DoorOpen size={16} aria-hidden="true" /> Break Rooms</Link>
         <Link href="/account/network"><UsersRound size={16} aria-hidden="true" /> My network</Link>
         <Link href="/account/careers"><BriefcaseBusiness size={16} aria-hidden="true" /> Careers</Link>
         {suggestions > 0 && <Link href="/account/careers/referrals">{suggestions} {suggestions === 1 ? "suggestion" : "suggestions"} for you <ArrowRight size={15} aria-hidden="true" /></Link>}
@@ -34,7 +36,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
         {viewer === "guest" ? "Sign in" : "Open profile studio"} <ArrowRight size={16} aria-hidden="true" />
       </Link>
     </section> : <>
-      {!cursor && <FeedComposer />}
+      {!cursor && <><ActivitySummary /><FeedComposer /></>}
       <section aria-labelledby="activity-heading">
         <div className={styles.activityHeading}>
           <h2 id="activity-heading">{cursor ? "Earlier activity" : "Latest activity"}</h2>

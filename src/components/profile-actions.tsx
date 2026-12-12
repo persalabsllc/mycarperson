@@ -30,7 +30,7 @@ export function downloadText(content: string, filename: string, type: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function ShareProfile({ person }: { person: ContactPerson }) {
+export function ShareProfile({ person, compact = false }: { person: ContactPerson; compact?: boolean }) {
   const [qr, setQr] = useState("");
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState("");
@@ -69,10 +69,10 @@ export function ShareProfile({ person }: { person: ContactPerson }) {
       trigger={
         <>
           <Share2 size={16} />
-          Share profile
+          {compact ? <>Share<span className="sr-only"> profile</span></> : "Share profile"}
         </>
       }
-      buttonClass="button cover-share"
+      buttonClass={compact ? "button button-outline" : "button cover-share"}
       onOpen={prepare}
     >
       <div className="qr-block">
@@ -110,10 +110,44 @@ export function ShareProfile({ person }: { person: ContactPerson }) {
   );
 }
 
+function SaveContact({ person, compact = false }: { person: ContactPerson; compact?: boolean }) {
+  const [status, setStatus] = useState("");
+  function download() {
+    try {
+      downloadText(makeVCard(person, publicLink(`/${person.slug}`)), `${person.slug}${person.sample ? "-example" : ""}.vcf`, "text/vcard;charset=utf-8");
+      setStatus("Contact card downloaded.");
+    } catch {
+      setStatus("Couldn’t download the contact card. Try again.");
+    }
+  }
+  return <>
+    <button type="button" className={compact ? "button button-outline" : "button button-outline full"} onClick={download}>
+      <Download size={17} aria-hidden="true" />
+      {compact ? person.sample ? "Sample contact" : "Save contact" : person.sample ? "Download sample contact" : "Download contact card"}
+    </button>
+    {status && <p className="status-text" role="status">{status}</p>}
+  </>;
+}
+
+function telephone(number: string) {
+  return "tel:" + number.replace(/[^+\d]/g, "");
+}
+
+export function MobileContactActions({ person }: { person: ContactPerson }) {
+  return <div className="mobile-contact-actions" role="group" aria-label="Contact and share">
+    {!person.sample && (person.phone ? <a className="button button-blue" href={telephone(person.phone)}>
+      <Phone size={16} aria-hidden="true" />Call
+    </a> : person.email && <a className="button button-blue" href={"mailto:" + person.email}>
+      <Mail size={16} aria-hidden="true" />Email
+    </a>)}
+    <SaveContact person={person} compact />
+    <ShareProfile person={person} compact />
+  </div>;
+}
+
 export function ContactCard({ person }: { person: ContactPerson }) {
   const { saved, toggle, ready } = useSavedPeople();
   const isSaved = saved.includes(person.slug);
-  const [status, setStatus] = useState("");
   return (
     <div className="contact-card">
       <h2>Your person. One tap away.</h2>
@@ -129,26 +163,7 @@ export function ContactCard({ person }: { person: ContactPerson }) {
         {isSaved ? <Check size={18} /> : <Bookmark size={18} />}
         {isSaved ? "Saved to your people" : "Save as my car person"}
       </button>
-      <button
-        className="button button-outline full"
-        onClick={() => {
-          try {
-            downloadText(
-              makeVCard(person, publicLink(`/${person.slug}`)),
-              `${person.slug}${person.sample ? "-example" : ""}.vcf`,
-              "text/vcard;charset=utf-8",
-            );
-            setStatus("Contact card downloaded.");
-          } catch {
-            setStatus(
-              "We couldn't download the contact card. Please try again.",
-            );
-          }
-        }}
-      >
-        <Download size={17} />
-        {person.sample ? "Download sample contact" : "Download contact card"}
-      </button>
+      <div className="desktop-contact-download"><SaveContact person={person} /></div>
       <div className="contact-items">
         {person.phone &&
           (person.sample ? (
@@ -157,7 +172,7 @@ export function ContactCard({ person }: { person: ContactPerson }) {
               <span>{person.phone}</span>
             </div>
           ) : (
-            <a href={`tel:${person.phone.replace(/[^+\d]/g, "")}`}>
+            <a className="desktop-contact-channel" href={telephone(person.phone)}>
               <Phone size={15} />
               {person.phone}
             </a>
@@ -169,7 +184,7 @@ export function ContactCard({ person }: { person: ContactPerson }) {
               <span>{person.email}</span>
             </div>
           ) : (
-            <a href={`mailto:${person.email}`}>
+            <a className={person.phone ? undefined : "desktop-contact-channel"} href={`mailto:${person.email}`}>
               <Mail size={15} />
               {person.email}
             </a>
@@ -185,11 +200,6 @@ export function ContactCard({ person }: { person: ContactPerson }) {
         {person.sample && "Example contact details. "}Saved people stay on this
         device.
       </div>
-      {status && (
-        <p className="status-text" role="status">
-          {status}
-        </p>
-      )}
     </div>
   );
 }

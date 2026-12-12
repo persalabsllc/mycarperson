@@ -22,7 +22,7 @@ function RecommendationCard({ item, received }: { item: RecommendationItem; rece
   const controls = { id: item.id, revision: item.revision };
   const personName = received ? item.ownerName : item.response?.name ?? item.recipientName;
   const handle = received ? item.ownerHandle : item.recipientHandle;
-  return <article className={styles.card}>
+  return <article id={`recommendation-${item.id}`} className={styles.card}>
     <div className={styles.cardTop}>
       <div><h3>{handle ? <Link href={`/${handle}`}>{personName}</Link> : personName}</h3>
         <p className={styles.job}>{item.jobTitle} at {item.company}{item.jobDates && <> · {item.jobDates}</>}</p>

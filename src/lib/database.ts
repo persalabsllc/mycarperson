@@ -7,6 +7,11 @@ import { ensureFeedSchema } from "./feed-schema";
 import { ensureMessageSchema } from "./message-schema";
 import { ensureRecommendationSchema } from "./recommendation-schema";
 
+import { ensureCustomerIntroSchema } from "./customer-intro-schema";
+import { ensureNetworkInviteSchema } from "./network-invite-schema";
+import { ensureActivitySchema } from "./activity-schema";
+import { breakRoomSchema } from "./break-room-schema";
+
 let connection: ReturnType<typeof postgres> | undefined;
 let initialized: Promise<void> | undefined;
 
@@ -56,6 +61,10 @@ export async function database() {
       await ensureCommentSchema(tx);
       await ensureMessageSchema(tx);
       await ensureRecommendationSchema(tx);
+      await ensureNetworkInviteSchema(tx);
+      await ensureCustomerIntroSchema(tx);
+      await breakRoomSchema(tx);
+      await ensureActivitySchema(tx);
       await tx`CREATE TABLE IF NOT EXISTS mcp_photos (
         digest text PRIMARY KEY, jpeg bytea NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
       )`;

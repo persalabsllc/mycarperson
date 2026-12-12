@@ -9,7 +9,7 @@ export const metadata = { title: "My introductions", robots: { index: false, fol
 
 function Suggestion({ item }: { item: ReferralSummary }) {
   const statuses = { pending: item.available ? "Awaiting decision" : "Unavailable", introduced: "Introduced", declined: "Closed", withdrawn: "Withdrawn", cancelled: "Cancelled" };
-  return <article className={s.card}>
+  return <article id={`referral-${item.id}`} className={s.card}>
     <div className={s.cardTop}><div><h3><Link className="text-link" href={`/account/careers/${item.job_id}`}>{item.title}</Link></h3>
       <p>{item.dealership}</p></div><span className={s.status}>{statuses[item.state]}</span></div>
     <p>{item.incoming ? "Suggested by" : "Suggested to"} {item.name}</p>

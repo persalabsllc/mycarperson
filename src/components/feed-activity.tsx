@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { ArrowUpRight, BriefcaseBusiness } from "lucide-react";
 import { RemoveFeedItem, ShareJobToNetwork, ShareUpdateToNetwork } from "@/components/feed-actions";
+import { getRoomChoices } from "@/lib/break-rooms";
+import type { RoomChoice } from "@/lib/break-room-types";
+import { ShareInRoom } from "./break-room-controls";
 import { FeedDiscussion } from "@/components/feed-discussion";
 import { MessageTime } from "@/components/message-activity";
 import { Avatar } from "@/components/profile-card";
@@ -24,7 +27,7 @@ function Opening({ job }: { job: FeedJob }) {
   </Link>;
 }
 
-function Activity({ item }: { item: FeedItem }) {
+function Activity({ item, rooms }: { item: FeedItem; rooms: RoomChoice[] }) {
   const { author, original } = item;
   return <article className={styles.entry}>
     <header className={styles.byline}>
@@ -46,12 +49,14 @@ function Activity({ item }: { item: FeedItem }) {
     {item.canShare && (item.job
       ? <ShareJobToNetwork jobId={item.job.id} />
       : <ShareUpdateToNetwork updateId={original?.id ?? item.id} />)}
+    <ShareInRoom rooms={rooms} kind={item.kind === "job" ? "job" : "post"} id={item.id} />
     <FeedDiscussion source={item.kind === "job" ? "job" : "post"} itemId={item.id} hasComments={item.hasComments}
       shared={item.kind === "shared-job" || item.kind === "shared-update"} />
   </article>;
 }
 
-export function FeedActivityList({ items }: { items: FeedItem[] }) {
+export async function FeedActivityList({ items }: { items: FeedItem[] }) {
+  const rooms = await getRoomChoices();
   return <div className={styles.entries}>{items.map(item =>
-    <Activity key={`${item.kind}-${item.id}`} item={item} />)}</div>;
+    <Activity key={`${item.kind}-${item.id}`} item={item} rooms={rooms} />)}</div>;
 }

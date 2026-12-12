@@ -7,20 +7,15 @@ import {
   MapPin,
   ArrowRight,
   ArrowUpRight,
-  UserRound,
-  Wrench,
-  WalletCards,
-  UsersRound,
   SlidersHorizontal,
   X,
   Fingerprint,
 } from "lucide-react";
 import type { DirectoryPerson } from "@/lib/public-people";
-import { filterPeople, roles } from "@/lib/profiles";
+import { filterPeople, roleGroups, roles } from "@/lib/profiles";
 import { ProfileCard } from "./profile-card";
 import { PreviewNote } from "./shell";
 
-const icons = [UserRound, UsersRound, Wrench, WalletCards, Wrench];
 export function Directory({
   members,
   examples = false,
@@ -33,6 +28,7 @@ export function Directory({
   const [search, setSearch] = useState({ query: "", location: "" });
   const [role, setRole] = useState("All people");
   const [sort, setSort] = useState("name");
+  const otherRoles = [...new Set(members.map(person => person.role).filter(title => !roles.includes(title)))].sort();
   const people = filterPeople(
     members,
     (person) => person.reviewCount,
@@ -147,22 +143,6 @@ export function Directory({
             In the car business? <ArrowUpRight size={18} />
           </Link>
         </div>
-        <div className="role-filters" aria-label="Filter by profession">
-          {["All people", ...roles].map((name, index) => {
-            const Icon = index === 0 ? UsersRound : icons[index - 1];
-            return (
-              <button
-                key={name}
-                className={`filter-chip ${role === name ? "active" : ""}`}
-                aria-pressed={role === name}
-                onClick={() => setRole(name)}
-              >
-                <Icon size={17} />
-                {name === "All people" ? name : name + "s"}
-              </button>
-            );
-          })}
-        </div>
         {examples && (
           <PreviewNote>
             These six fictional profiles show what you can publish.{" "}
@@ -183,15 +163,29 @@ export function Directory({
               </button>
             )}
           </p>
-          <label className="sort-control">
-            <SlidersHorizontal size={16} />
-            <span className="sr-only">Sort people</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value)}>
-              <option value="name">Name: A–Z</option>
-              <option value="experience">Most experience</option>
-              <option value="reviews">Most reviews</option>
-            </select>
-          </label>
+          <div className="directory-filters">
+            <label className="sort-control">
+              <span>Role</span>
+              <select value={role} onChange={event => setRole(event.target.value)} aria-label="Filter by profession">
+                <option>All people</option>
+                {roleGroups.map(group => <optgroup key={group.name} label={group.name}>
+                  {group.titles.map(title => <option key={title}>{title}</option>)}
+                </optgroup>)}
+                {otherRoles.length > 0 && <optgroup label="Other job titles">
+                  {otherRoles.map(title => <option key={title}>{title}</option>)}
+                </optgroup>}
+              </select>
+            </label>
+            <label className="sort-control">
+              <SlidersHorizontal size={16} />
+              <span className="sr-only">Sort people</span>
+              <select value={sort} onChange={(e) => setSort(e.target.value)}>
+                <option value="name">Name: A–Z</option>
+                <option value="experience">Most experience</option>
+                <option value="reviews">Most reviews</option>
+              </select>
+            </label>
+          </div>
         </div>
         {people.length > 0 ? (
           <div className="people-grid">

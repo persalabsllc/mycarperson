@@ -15,6 +15,16 @@ export default function PrivacyPage() {
     <section className="profile-content-section"><h2>Professional connections</h2>
       <p>Sending a connection request shows your profile to the other member. An accepted connection appears in both members’ private network lists. You can cancel an outgoing request, decline an incoming one or remove a connection. Customer bookmarks stay in the browser where they were saved.</p>
     </section>
+    <section className="profile-content-section"><h2>Colleague invitations</h2>
+      <p>A personal invitation shows the inviter’s published name and workplace. Send it directly to the intended colleague. The first eligible member to accept or decline uses the link. The inviter can revoke it and unused links expire after 14 days.</p>
+    </section>
+    <section className="profile-content-section"><h2>Customer introductions</h2>
+      <p>Anyone can share a professional’s introduction link. The prospective customer enters their own contact details and chooses how that professional may reach them. Only the selected professional sees the request and can mark it contacted or resolved, or delete it. Introductions expire after 90 days. Expired records are cleared when introductions are processed.</p>
+    </section>
+    <section className="profile-content-section"><h2>Break Rooms and activity</h2>
+      <p>The room owner invites accepted connections. People who join can read the room’s history and share messages, photos, documents and job openings. A shared Across the Lot post keeps its original audience. Leaving or being removed ends access to the room and its attachments. Participants may have already saved a copy.</p>
+      <p>If the owner leaves, the longest-standing remaining member becomes the owner. The last member’s departure closes the room. Your private activity inbox shows replies, requests and invitations relevant to you. Marking an item read only changes your own inbox.</p>
+    </section>
     <section className="profile-content-section"><h2>Coworker recommendations</h2>
       <p>A professional can ask a colleague for a recommendation about a particular position in their work history. A colleague can respond through their member account or a private invitation link. Share an external invitation only with the intended writer. The writer supplies their name and professional details when using that link.</p>
       <p>Recommendations are private when submitted. The profile owner chooses which to show beneath that job and can hide them later. The writer can withdraw their recommendation. Public recommendations include the writer’s attribution, so include only information you are comfortable sharing publicly.</p>

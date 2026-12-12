@@ -6,6 +6,8 @@ import { getCareerDetail } from "@/lib/careers";
 import { BackToCareers, CareerGate, JobDate, ResponseStatusTag, careersPath } from "@/components/career-ui";
 import { JobEditor, JobStatusForm, PublicJobLink, RespondForm, ReviewResponse } from "@/components/career-forms";
 import { JobReferrals } from "@/components/job-referrals";
+import { getRoomChoices } from "@/lib/break-rooms";
+import { ShareInRoom } from "@/components/break-room-controls";
 import { ShareJobToNetwork } from "@/components/feed-actions";
 import styles from "@/components/careers.module.css";
 
@@ -58,7 +60,7 @@ export default async function JobPage({ params, searchParams }: Props) {
         {viewer === "owner" ? <section className={styles.section} id="responses">
           <h2>Applicant responses <span className={styles.count}>{responses.length}</span></h2>
           {responses.length === 0 ? <p className={styles.muted}>When someone responds, you’ll see their introduction here.</p> :
-            responses.map(response => <article className={styles.applicant} key={response.id}>
+            responses.map(response => <article id={`response-${response.id}`} className={styles.applicant} key={response.id}>
               <div className={styles.sectionTitle}><h3><Link className={styles.simpleLink} href={"/" + response.handle}>{response.name}</Link></h3>
                 <ResponseStatusTag status={response.status} /></div>
               <p className={styles.prose}>{response.note}</p>
@@ -83,6 +85,8 @@ export default async function JobPage({ params, searchParams }: Props) {
           <p className={styles.date}>Posted <JobDate date={job.createdAt} /></p>
           <PublicJobLink id={job.id} title={job.title + " at " + job.dealership} />
           {viewer === "member" && job.status === "open" && <ShareJobToNetwork jobId={id} />}
+          {(viewer === "member" || viewer === "owner") && job.status === "open" &&
+            <ShareInRoom rooms={await getRoomChoices()} kind="job" id={id} />}
         </section>
         {viewer === "owner" && <section className={styles.sideCard}><h2>Manage opening</h2>
           <p className={styles.muted}>{job.status === "open" ? "Your connections can see this opening in Across the Lot." : "Reopen this role when you’re ready to hear from applicants."}</p>

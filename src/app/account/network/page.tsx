@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowUpRight, UsersRound } from "lucide-react";
+import { ArrowUpRight, DoorOpen, UsersRound } from "lucide-react";
+import { myNetworkInvites } from "@/lib/network-invites";
 import { getNetwork } from "@/lib/network";
 import type { NetworkPerson } from "@/lib/connection-types";
 import { Avatar } from "@/components/profile-card";
@@ -16,7 +17,7 @@ function PeopleList({ people, group, title, empty }: { people: NetworkPerson[]; 
   return <section className={styles.section} aria-labelledby={group}>
     <h2 id={group}>{title} <span className={styles.count}>{people.length}</span></h2>
     {people.length === 0 ? <p className={styles.empty}>{empty}</p> :
-      <ul className={styles.list}>{people.map(person => <li key={person.handle} className={styles.person}>
+      <ul className={styles.list}>{people.map(person => <li id={`member-${person.handle}`} key={person.handle} className={styles.person}>
         <Link className={styles.identity} href={`/${person.handle}`}>
           <Avatar name={person.name} color="blue" photo={person.photo || undefined}/>
           <div><strong>{person.name}</strong><span>{person.role} at {person.dealership}</span></div>
@@ -27,7 +28,7 @@ function PeopleList({ people, group, title, empty }: { people: NetworkPerson[]; 
 }
 
 export default async function NetworkPage() {
-  const data = await getNetwork();
+  const [data, invitations] = await Promise.all([getNetwork(), myNetworkInvites()]);
   return <div className={`page-width inner-page ${styles.page}`}>
     <header className={styles.heading}>
       <div><h1>My network</h1>
@@ -38,11 +39,11 @@ export default async function NetworkPage() {
       {data.viewer === "published" && <Link className="button button-blue compact" href="/"><UsersRound size={17} /> Find professionals</Link>}
     </header>
     {data.viewer === "published" ? <>
-      <nav className="studio-section-links" aria-label="Member tools"><MemberActivityLinks /></nav>
+      <nav className="studio-section-links" aria-label="Member tools"><MemberActivityLinks /><Link href="/account/break-rooms"><DoorOpen size={16} aria-hidden="true" /> Break Rooms</Link></nav>
       <PeopleList title="Received requests" group="incoming" people={data.incoming} empty="You have no incoming requests." />
       <PeopleList title="Connections" group="connected" people={data.connections} empty="Find a professional in the directory and choose Connect on their profile." />
       <PeopleList title="Sent requests" group="outgoing" people={data.outgoing} empty="You have no pending outgoing requests." />
-      <InviteColleague />
+      <InviteColleague invitations={invitations} />
     </> : <Link className="button button-blue" href={data.viewer === "guest" ? "/account?mode=login&returnTo=%2Faccount%2Fnetwork" : "/studio"}>
       {data.viewer === "guest" ? "Sign in" : "Open profile studio"} <ArrowUpRight size={16} />
     </Link>}

@@ -14,6 +14,7 @@ import { parseFeedCursor } from "@/lib/feed-validation";
 import { ProfileFeed } from "@/components/profile-feed";
 import { publicRecommendations } from "@/lib/recommendations";
 import { getRelationship } from "@/lib/network";
+import { IntroduceCustomer } from "@/components/customer-intro-share";
 import { ConnectionControls } from "@/components/connection-controls";
 import networkStyles from "@/components/network.module.css";
 import { CustomerReviews } from "@/components/customer-reviews";
@@ -27,6 +28,7 @@ import { PreviewNote } from "@/components/shell";
 import {
   ShareProfile,
   ContactCard,
+  MobileContactActions,
   ReviewForm,
 } from "@/components/profile-actions";
 
@@ -129,6 +131,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
             <p className="profile-role">
               {person.role} at <strong>{person.dealership}</strong>
             </p>
+            <MobileContactActions person={person} />
             <div className="profile-meta">
               <span>
                 <MapPin size={16} />
@@ -158,6 +161,9 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                 </span>
               ))}
             </div>
+            {published && <div className={networkStyles.profileActions}>
+              <IntroduceCustomer handle={person.slug} name={person.name} />
+            </div>}
             {relationship && <div className={networkStyles.profileActions}>
               <ConnectionControls handle={person.slug} status={relationship.status} revision={relationship.revision} />
             </div>}

@@ -13,6 +13,9 @@ export async function ensureReferralSchema(tx: TransactionSql) {
     FOREIGN KEY (account_collection,referrer_id) REFERENCES mcp_records(collection,record_key) ON DELETE CASCADE,
     FOREIGN KEY (account_collection,candidate_id) REFERENCES mcp_records(collection,record_key) ON DELETE CASCADE
   )`;
+  const [schema] = await tx`SELECT EXISTS (SELECT 1 FROM pg_attribute
+    WHERE attrelid='mcp_job_referrals'::regclass AND attname='introduced_at' AND NOT attisdropped) AS ready`;
+  if (!schema.ready) await tx`ALTER TABLE mcp_job_referrals ADD COLUMN introduced_at timestamptz`;
   await tx`CREATE INDEX IF NOT EXISTS mcp_referral_incoming ON mcp_job_referrals(candidate_id,created_at DESC)`;
   await tx`CREATE INDEX IF NOT EXISTS mcp_referral_outgoing ON mcp_job_referrals(referrer_id,created_at DESC)`;
   await tx`CREATE UNIQUE INDEX IF NOT EXISTS mcp_referral_introduction ON mcp_job_referrals(job_id,candidate_id) WHERE state='introduced'`;

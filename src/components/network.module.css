@@ -28,3 +28,17 @@
 .invite h2 { font-size: 1.08rem; margin-bottom: 4px; }
 .invite p { color: var(--muted); font-size: .875rem; }
 .shareUrl { min-width: 0; flex-basis: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+.inviteForm, .inviteResult, .inviteList { width: 100%; }
+.inviteForm { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.inviteForm label, .inviteResult label { display: grid; gap: 5px; font-size: .9rem; font-weight: 600; }
+.inviteForm label { display: block; flex: 1 1 220px; }
+.inviteForm label span { font-weight: 400; color: var(--muted); }
+.inviteForm input, .inviteResult input { display: block; width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 7px; margin-top: 4px; background: white; }
+.inviteResult { display: grid; gap: 10px; }
+.inviteList summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+.inviteList ul { list-style: none; margin: 0; padding: 0; }
+.inviteList li { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding: 10px 0; }
+.inviteList li span { display: block; font-size: .8rem; color: var(--muted); }
+.welcome { max-width: 640px; margin: 0 auto; padding: 64px 20px 96px; }
+.welcome h1 { line-height: 1.12; letter-spacing: -.045em; }
+.welcome p { margin: 14px 0; }

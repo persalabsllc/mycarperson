@@ -21,5 +21,13 @@ export async function ensureCareerSchema(tx: TransactionSql) {
     UNIQUE (job_id, applicant_id),
     FOREIGN KEY (account_collection,applicant_id) REFERENCES mcp_records(collection,record_key) ON DELETE CASCADE
   )`;
+  // Keep hiring actions separate from an applicant editing their own introduction.
+  const [schema] = await tx`SELECT EXISTS (SELECT 1 FROM pg_attribute
+    WHERE attrelid='mcp_job_responses'::regclass AND attname='hiring_updated_at' AND NOT attisdropped) AS ready`;
+  if (!schema.ready) {
+    await tx`ALTER TABLE mcp_job_responses ADD COLUMN hiring_updated_at timestamptz`;
+    await tx`UPDATE mcp_job_responses SET hiring_updated_at=updated_at
+      WHERE status IN ('reviewing','notSelected') OR reply<>''`;
+  }
   await tx`CREATE INDEX IF NOT EXISTS mcp_job_responses_member ON mcp_job_responses(applicant_id,updated_at DESC)`;
 }
