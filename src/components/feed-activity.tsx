@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, BriefcaseBusiness } from "lucide-react";
 import { RemoveFeedItem, ShareJobToNetwork, ShareUpdateToNetwork } from "@/components/feed-actions";
+import { FeedDiscussion } from "@/components/feed-discussion";
 import { MessageTime } from "@/components/message-activity";
 import { Avatar } from "@/components/profile-card";
 import type { FeedItem, FeedJob } from "@/lib/feed-types";
@@ -45,6 +46,8 @@ function Activity({ item }: { item: FeedItem }) {
     {item.canShare && (item.job
       ? <ShareJobToNetwork jobId={item.job.id} />
       : <ShareUpdateToNetwork updateId={original?.id ?? item.id} />)}
+    <FeedDiscussion source={item.kind === "job" ? "job" : "post"} itemId={item.id} hasComments={item.hasComments}
+      shared={item.kind === "shared-job" || item.kind === "shared-update"} />
   </article>;
 }
 

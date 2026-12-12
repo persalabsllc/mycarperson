@@ -29,7 +29,7 @@ export function WorkTimeline({ entries, recommendations = [], own = false }: {
           </figcaption>
         </figure>)}
       </div>}
-      {own && <Link className={`text-link ${recommendationsStyles.requestLink}`}
+      {own && <Link className={recommendationsStyles.requestLink}
         href={item.id ? `/account/recommendations?job=${item.id}#request` : "/studio#work-history"}>
         {item.id ? "Request a recommendation" : "Add current role dates to request a recommendation"}
       </Link>}

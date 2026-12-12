@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { TransactionSql } from "postgres";
 import { getCurrentAccount } from "./auth";
 import { database } from "./database";
+import { feedAudience } from "./feed-audience";
 import type { PreparedFeedPhoto } from "./feed-photo";
 import { attachFeedPhoto, removeFeedPhoto } from "./feed-photo-store";
 import { feedPageSize, type FeedItem, type FeedPage } from "./feed-types";
@@ -30,8 +31,10 @@ export async function getFeedForMember(memberId: string, before?: string, profil
   const profileFilter = profileHandle === undefined ? sql`` : sql`AND p.document->>'handle'=${profileHandle}`;
   // Each source seeks directly past the cursor. Rank distinguishes a job and an update
   // even if they have identical timestamps and UUIDs.
-  const postBoundary = cursor ? sql`AND (f.created_at,0,f.id) < (${cursor.stamp}::timestamptz,${cursor.rank}::int,${cursor.id}::uuid)` : sql``;
-  const jobBoundary = cursor ? sql`AND (j.created_at,1,j.id) < (${cursor.stamp}::timestamptz,${cursor.rank}::int,${cursor.id}::uuid)` : sql``;
+  const boundary = cursor ? sql`AND (a.created_at,a.rank,a.id) < (${cursor.stamp}::timestamptz,${cursor.rank}::int,${cursor.id}::uuid)` : sql``;
+  const sourcePage = (rank: number) => sql`SELECT a.* FROM mcp_feed_activities a
+    WHERE a.rank=${rank} AND a.author_id=member.id AND ${feedAudience(sql, sql`${memberId}::text`)} ${boundary}
+    ORDER BY a.created_at DESC,a.id DESC LIMIT ${limit}`;
   const rows = await sql<FeedRow[]>`
     WITH viewer AS (
       SELECT record_key AS id FROM mcp_records WHERE collection='profiles' AND record_key=${memberId}
@@ -44,31 +47,14 @@ export async function getFeedForMember(memberId: string, before?: string, profil
         ON p.collection='profiles' AND p.record_key=eligible.id ${profileFilter}
     ), page AS (
       SELECT activity.* FROM authors member CROSS JOIN LATERAL (
-        (SELECT f.id, f.kind, f.author_id, f.body, f.created_at, 0 AS rank, f.job_id, f.original_id
-         FROM mcp_feed_items f
-         LEFT JOIN mcp_jobs j ON j.id=f.job_id AND j.status='open'
-         LEFT JOIN mcp_feed_items original ON original.id=f.original_id AND original.kind='update' AND original.deleted_at IS NULL
-         WHERE f.author_id=member.id AND f.deleted_at IS NULL ${postBoundary}
-         AND (f.job_id IS NULL OR (j.id IS NOT NULL AND EXISTS (
-           SELECT 1 FROM mcp_records WHERE collection='profiles' AND record_key=j.owner_id)))
-         AND (f.original_id IS NULL OR (
-           original.author_id IN (SELECT id FROM eligible)
-           AND EXISTS (SELECT 1 FROM mcp_records WHERE collection='profiles' AND record_key=original.author_id)
-           AND EXISTS (SELECT 1 FROM mcp_connections c WHERE c.status='connected'
-             AND c.pair_key=least(f.author_id COLLATE "C",original.author_id COLLATE "C")||':'||greatest(f.author_id COLLATE "C",original.author_id COLLATE "C"))
-         ))
-         ORDER BY f.created_at DESC,f.id DESC LIMIT ${limit})
-        UNION ALL
-        (SELECT j.id, 'job', j.owner_id, '', j.created_at, 1, j.id, NULL::uuid
-         FROM mcp_jobs j WHERE j.owner_id=member.id AND j.status='open' ${jobBoundary}
-         ORDER BY j.created_at DESC,j.id DESC LIMIT ${limit})
+        (${sourcePage(0)}) UNION ALL (${sourcePage(1)})
       ) activity
       ORDER BY activity.created_at DESC,activity.rank DESC,activity.id DESC LIMIT ${limit}
     ), cards AS (
-      SELECT p.id,p.kind,p.body AS text,p.rank,p.created_at AS "createdAt",
-        to_char(p.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS stamp,
-        p.author_id=${memberId} AS mine,
-        CASE WHEN media.photo_digest IS NOT NULL THEN '/api/feed/photos/'||p.id END AS photo,
+      SELECT a.id,a.kind,a.body AS text,a.rank,a.created_at AS "createdAt",
+        to_char(a.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS stamp,
+        a.author_id=${memberId} AS mine,
+        CASE WHEN media.photo_digest IS NOT NULL THEN '/api/feed/photos/'||a.id END AS photo,
         media.photo_alt AS "photoAlt",
         jsonb_build_object('name',author.document->'draft'->>'name','handle',author.document->>'handle','photo',author.document->>'photo') AS author,
         CASE WHEN job.id IS NOT NULL THEN jsonb_build_object(
@@ -77,15 +63,18 @@ export async function getFeedForMember(memberId: string, before?: string, profil
           'photo',CASE WHEN original.photo_digest IS NOT NULL THEN '/api/feed/photos/'||original.id END,
           'photoAlt',original.photo_alt,'author',
           jsonb_build_object('name',op.document->'draft'->>'name','handle',op.document->>'handle','photo',op.document->>'photo')) END AS original,
-        CASE WHEN p.kind='update' THEN p.author_id<>${memberId} AND NOT EXISTS (
-          SELECT 1 FROM mcp_feed_items s WHERE s.author_id=${memberId} AND s.original_id=p.id AND s.deleted_at IS NULL)
-        WHEN p.job_id IS NOT NULL THEN job.owner_id<>${memberId} AND NOT EXISTS (
-          SELECT 1 FROM mcp_feed_items s WHERE s.author_id=${memberId} AND s.job_id=p.job_id AND s.deleted_at IS NULL)
+        EXISTS (SELECT 1 FROM mcp_feed_comments c WHERE c.deleted_at IS NULL
+          AND ((a.rank=0 AND c.post_id=a.id) OR (a.rank=1 AND c.job_id=a.id))
+          AND ${feedAudience(sql,sql`c.author_id`)}) AS "hasComments",
+        CASE WHEN a.kind='update' THEN a.author_id<>${memberId} AND NOT EXISTS (
+          SELECT 1 FROM mcp_feed_items s WHERE s.author_id=${memberId} AND s.original_id=a.id AND s.deleted_at IS NULL)
+        WHEN a.job_id IS NOT NULL THEN job.owner_id<>${memberId} AND NOT EXISTS (
+          SELECT 1 FROM mcp_feed_items s WHERE s.author_id=${memberId} AND s.job_id=a.job_id AND s.deleted_at IS NULL)
         ELSE false END AS "canShare"
-      FROM page p JOIN mcp_records author ON author.collection='profiles' AND author.record_key=p.author_id
-      LEFT JOIN mcp_feed_items media ON p.kind='update' AND media.id=p.id
-      LEFT JOIN mcp_jobs job ON job.id=p.job_id
-      LEFT JOIN mcp_feed_items original ON original.id=p.original_id
+      FROM page a JOIN mcp_records author ON author.collection='profiles' AND author.record_key=a.author_id
+      LEFT JOIN mcp_feed_items media ON a.kind='update' AND media.id=a.id
+      LEFT JOIN mcp_jobs job ON job.id=a.job_id
+      LEFT JOIN mcp_feed_items original ON original.id=a.original_id
       LEFT JOIN mcp_records op ON op.collection='profiles' AND op.record_key=original.author_id
     )
     SELECT state.*,cards.* FROM (SELECT EXISTS (SELECT 1 FROM viewer) AS published,
@@ -97,8 +86,8 @@ export async function getFeedForMember(memberId: string, before?: string, profil
   const last = page.at(-1);
   return {
     viewer: "published",
-    items: page.map(({ id, kind, text, mine, author, job, original, photo, photoAlt, canShare, stamp }) => ({
-      id, kind, text, mine, author, job, original, photo, photoAlt, canShare, createdAt: stamp,
+    items: page.map(({ id, kind, text, mine, author, job, original, photo, photoAlt, canShare, hasComments, stamp }) => ({
+      id, kind, text, mine, author, job, original, photo, photoAlt, canShare, hasComments, createdAt: stamp,
     })),
     nextCursor: rows.length > feedPageSize && last ? encodeFeedCursor(last) : null,
   };
@@ -184,6 +173,8 @@ export async function removeFeedItem(memberId: string, itemId: unknown) {
     if (!item) throw new FeedError("This post is unavailable.");
     // Tombstones retain the retry key and the rate-limit count while erasing private text.
     await tx`UPDATE mcp_feed_items SET body='',photo_digest=NULL,photo_alt=NULL,deleted_at=now() WHERE id=${id} AND deleted_at IS NULL`;
+    await tx`UPDATE mcp_feed_comments SET body='',deleted_at=now() WHERE deleted_at IS NULL
+      AND (post_id=${id} OR post_id IN (SELECT id FROM mcp_feed_items WHERE original_id=${id}))`;
     await removeFeedPhoto(tx, id);
     return "Removed from the feed.";
   });

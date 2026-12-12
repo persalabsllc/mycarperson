@@ -28,6 +28,8 @@ export default function PrivacyPage() {
     </section>
     <section className="profile-content-section"><h2>Across the Lot</h2>
       <p>Your profile’s Feed tab shows your updates, photos and shares to you and your current connections, newest first. When a new connection is accepted, that person can see earlier posts too. Removing the connection ends their access to your updates and photos in MyCarPerson. Sharing another member’s update reaches people connected to both of you. Your connections can also see the openings you post and jobs you share with a note. Closing an opening takes it out of the active feed.</p>
+      <p>Anyone who can see a feed item can read and join its conversation. Your name and comment are visible to that audience, including people who connect later. A shared post has its own conversation. If you lose access to the post, your comments are hidden too.</p>
+      <p>You can remove your own comments and replies. If other people have replied to a comment you remove, their replies stay in the conversation.</p>
       <p>Private messages, job responses and introductions stay out of the feed. Members can delete their own updates and shares. Removing an original update also removes its reshares from view.</p>
     </section>
     <section className="profile-content-section"><h2>Customer reviews</h2>
@@ -35,7 +37,7 @@ export default function PrivacyPage() {
       <p>Positive and negative feedback are welcome. Keep account numbers, financial information, private contact details, threats, harassment and spam out of reviews. Members should invite customers without conditioning an invitation or incentive on the rating. Use “Report” on a review to flag a concern for a site moderator. Moderators can remove reviews from public view for violations.</p>
     </section>
     <section className="profile-content-section"><h2>Account closure</h2>
-      <p>Closing your account removes its published profile, customer reviews, invitations, professional connections, recommendations, message history, jobs, responses, introductions, network posts and active sessions. The old handle stays retired so an existing QR code cannot send customers to another person. Copies already saved by visitors remain with them.</p>
+      <p>Closing your account removes its published profile, customer reviews, invitations, professional connections, recommendations, message history, jobs, responses, introductions, network posts, comments and active sessions. The old handle stays retired so an existing QR code cannot send customers to another person. Copies already saved by visitors remain with them.</p>
       <Link className="text-button" href="/account">Manage your account</Link>
     </section>
   </article>;

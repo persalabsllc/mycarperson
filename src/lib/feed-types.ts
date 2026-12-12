@@ -18,6 +18,7 @@ export type FeedItem = {
   job: FeedJob | null;
   original: { id: string; text: string; photo: string | null; photoAlt: string | null; author: FeedPerson } | null;
   canShare: boolean;
+  hasComments: boolean;
 };
 export type FeedPage = { viewer: "guest" | "unpublished" | "unconnected" | "published"; items: FeedItem[]; nextCursor: string | null };
 export type FeedActionResult = { message?: string; error?: string };

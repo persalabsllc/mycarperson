@@ -2,6 +2,7 @@ import "server-only";
 import postgres from "postgres";
 import { ensureCareerSchema } from "./career-schema";
 import { ensureReferralSchema } from "./referral-schema";
+import { ensureCommentSchema } from "./comment-schema";
 import { ensureFeedSchema } from "./feed-schema";
 import { ensureMessageSchema } from "./message-schema";
 import { ensureRecommendationSchema } from "./recommendation-schema";
@@ -52,6 +53,7 @@ export async function database() {
       await ensureCareerSchema(tx);
       await ensureReferralSchema(tx);
       await ensureFeedSchema(tx);
+      await ensureCommentSchema(tx);
       await ensureMessageSchema(tx);
       await ensureRecommendationSchema(tx);
       await tx`CREATE TABLE IF NOT EXISTS mcp_photos (

@@ -44,5 +44,20 @@
 .publicQuote { font-size: .92rem; }
 .publicAuthor { display: block; font-style: normal; color: var(--muted); font-size: .83rem; overflow-wrap: anywhere; }
 .publicAuthor a { color: var(--blue); }
-.requestLink { margin-top: 10px; }
+.requestLink {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 8px;
+  padding-block: 3px;
+  min-height: 28px;
+  color: var(--blue-dark);
+  font-size: .875rem;
+  line-height: 1.5;
+  font-weight: 400;
+  font-style: italic;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.requestLink:hover { color: var(--ink); }
 @media(max-width: 560px) { .choices { display: grid; } .choices label { min-height: 40px; } }

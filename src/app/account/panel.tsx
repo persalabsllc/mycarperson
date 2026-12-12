@@ -53,7 +53,7 @@ export function AccountPanel({ owner, mode, defaultHandle, returnTo }: { owner: 
         </details>
         <details className={styles.security} open={result.form === "close" || undefined}>
           <summary>Close account</summary>
-          <p className={styles.description}>Closing your account permanently removes your profile, its reviews and invitations, your recommendations, jobs, responses, introductions, network posts, and your message history for both participants. Your QR code will stop opening a profile, and the handle cannot be claimed again.</p>
+          <p className={styles.description}>Closing your account permanently removes your profile, its reviews and invitations, your recommendations, jobs, responses, introductions, network posts, comments, and your message history for both participants. Your QR code will stop opening a profile, and the handle cannot be claimed again.</p>
           <form action={action}>
             <input type="hidden" name="mode" value="close" />
             <div className="form-field">
