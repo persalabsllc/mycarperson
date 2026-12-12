@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { maxShareNoteLength, maxUpdateLength } from "./feed-types";
+import { maxFeedPhotoAltLength, maxShareNoteLength, maxUpdateLength } from "./feed-types";
 
 export class FeedError extends Error {}
 const uuid = z.uuid();
@@ -10,15 +10,27 @@ export function feedId(value: unknown) {
   return value.toLowerCase();
 }
 
-export function feedText(value: unknown, share: boolean) {
-  if (share && value == null) return "";
+export function feedText(value: unknown, share: boolean, hasPhoto = false) {
+  if ((share || hasPhoto) && value == null) return "";
   if (typeof value !== "string") throw new FeedError("Enter your update as text.");
   const body = value.replace(/\r\n?/g, "\n").trim();
-  if (!share && !body) throw new FeedError("Write an update before posting.");
+  if (!share && !hasPhoto && !body) throw new FeedError("Write an update before posting.");
   const limit = share ? maxShareNoteLength : maxUpdateLength;
   if (body.length > limit) throw new FeedError(`Keep your ${share ? "note" : "update"} within ${limit} characters.`);
   if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(body)) throw new FeedError("Remove the unsupported control characters.");
   return body;
+}
+
+export function feedPhotoAlt(value: unknown, hasPhoto: boolean) {
+  if (value == null || value === "") return null;
+  if (typeof value !== "string") throw new FeedError("Enter your photo description as text.");
+  const alt = value.trim();
+  if (!alt) return null;
+  if (!hasPhoto) throw new FeedError("Attach a photo to add a photo description.");
+  if (alt.length > maxFeedPhotoAltLength || /[\u0000-\u001f\u007f]/u.test(alt)) {
+    throw new FeedError(`Keep the photo description to one line and ${maxFeedPhotoAltLength} characters.`);
+  }
+  return alt;
 }
 
 // Preserve Postgres's microsecond timestamp. Equal timestamps can occur across both tables.

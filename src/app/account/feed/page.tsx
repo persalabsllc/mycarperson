@@ -1,56 +1,14 @@
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, BriefcaseBusiness, LockKeyhole, UsersRound } from "lucide-react";
-import { FeedComposer, RemoveFeedItem, ShareJobToNetwork, ShareUpdateToNetwork } from "@/components/feed-actions";
-import { MessageTime } from "@/components/message-activity";
-import { Avatar } from "@/components/profile-card";
+import { ArrowDown, ArrowRight, ArrowUp, BriefcaseBusiness, LockKeyhole, UsersRound } from "lucide-react";
+import { FeedComposer } from "@/components/feed-actions";
+import { FeedActivityList } from "@/components/feed-activity";
 import { getNetworkFeed } from "@/lib/feed";
-import type { FeedItem, FeedJob } from "@/lib/feed-types";
 import { pendingIntroCount } from "@/lib/job-referrals";
 import { parseFeedCursor } from "@/lib/feed-validation";
 import styles from "@/components/feed.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Across the Lot", robots: { index: false, follow: false } };
-
-const activityLabels: Record<FeedItem["kind"], string> = {
-  update: "posted an update",
-  job: "posted a job opening",
-  "shared-job": "shared an opening",
-  "shared-update": "shared an update",
-};
-
-function Opening({ job }: { job: FeedJob }) {
-  return <Link className={styles.opening} href={`/account/careers/${job.id}`}>
-    <span className={styles.openingIcon}><BriefcaseBusiness size={22} aria-hidden="true" /></span>
-    <div><strong>{job.title}</strong>
-      <span>{[job.dealership, job.location, job.department].filter(Boolean).join(" · ")}</span>
-    </div>
-    <ArrowUpRight className={styles.openingArrow} size={20} aria-hidden="true" />
-  </Link>;
-}
-
-function Activity({ item }: { item: FeedItem }) {
-  const { author, original } = item;
-  return <article className={styles.entry}>
-    <header className={styles.byline}>
-      <Avatar name={author.name} color="blue" photo={author.photo || undefined} />
-      <div><p><Link className={styles.member} href={`/${author.handle}`}>{author.name}</Link>
-        {" "}<span>{activityLabels[item.kind]}</span></p>
-        <MessageTime value={item.createdAt} />
-      </div>
-      {item.mine && item.kind !== "job" && <RemoveFeedItem id={item.id} />}
-    </header>
-    {item.text && <p className={styles.bodyText}>{item.text}</p>}
-    {item.job && <Opening job={item.job} />}
-    {original && <blockquote className={styles.quote}>
-      <Link className={styles.member} href={`/${original.author.handle}`}>{original.author.name}</Link>
-      <p>{original.text}</p>
-    </blockquote>}
-    {item.canShare && (item.job
-      ? <ShareJobToNetwork jobId={item.job.id} />
-      : <ShareUpdateToNetwork updateId={original?.id ?? item.id} />)}
-  </article>;
-}
 
 type Search = { before?: string | string[] };
 
@@ -82,8 +40,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
           <h2 id="activity-heading">{cursor ? "Earlier activity" : "Latest activity"}</h2>
           {cursor && <Link className="text-link" href="/account/feed"><ArrowUp size={15} aria-hidden="true" /> Back to latest</Link>}
         </div>
-        {items.length > 0 ? <div className={styles.entries}>{items.map(item =>
-          <Activity key={`${item.kind}-${item.id}`} item={item} />)}</div> :
+        {items.length > 0 ? <FeedActivityList items={items} /> :
           <div className={styles.empty}>
             <UsersRound size={24} aria-hidden="true" />
             <div><h3>{cursor ? "You’re all caught up" : "Your network is quiet"}</h3>

@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Only public assets may enter the shared image optimizer cache.
+  images: {
+    localPatterns: [
+      { pathname: "/photo/*", search: "" },
+      { pathname: "/_next/static/media/**", search: "" },
+    ],
+  },
   async headers() {
     return [
       {

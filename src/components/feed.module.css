@@ -20,6 +20,17 @@
 .field label { font-size: .96rem; }
 .field textarea { min-height: 82px; }
 .field textarea::placeholder { color: #68768a; }
+.photoField { margin-bottom: 15px; }
+.photoTools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.photoTools small, .photoStatus { color: var(--muted); font-size: .78rem; }
+.choosePhoto { position: relative; display: inline-flex; align-items: center; gap: 7px; border: 1px solid #c9d3df; border-radius: 7px; padding: 7px 11px; min-height: 38px; color: #375778; font-size: .85rem; font-weight: 650; overflow: hidden; }
+.choosePhoto input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.choosePhoto:focus-within { outline: 3px solid #567dff; outline-offset: 3px; }
+.choosePhoto:has(input:disabled) { opacity: .6; }
+.preview, .postPhoto { display: block; max-width: 100%; height: auto; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.preview { max-height: 190px; margin-bottom: 12px; }
+.postPhoto { max-height: 480px; margin-top: 12px; }
+.photoStatus { margin-top: 5px; }
 .formFooter { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; }
 .audience { display: inline-flex; align-items: flex-start; gap: 6px; color: var(--muted); font-size: .8rem; line-height: 1.45; }
 .audience svg { margin-top: 2px; }
@@ -72,7 +83,7 @@
   .hero { border-radius: 12px; }
   .composer, .entry, .empty { border-radius: 10px; }
   .activityHeading { margin-top: 23px; }
-  .share summary, .remove, .nav a { min-height: 44px; }
+  .share summary, .remove, .nav a, .choosePhoto { min-height: 44px; }
   .formFooter { align-items: flex-start; }
   .formFooter button { margin-left: auto; }
   .opening { padding: 11px; gap: 9px; }

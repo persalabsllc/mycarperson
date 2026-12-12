@@ -27,7 +27,7 @@ export default function PrivacyPage() {
       <p>When a connection suggests someone for an opening, that colleague sees the suggestion first. Accepting shares their profile, the referrer’s note and their optional reply with the hiring member. The colleague can decline privately or withdraw an accepted introduction from the hiring member’s view.</p>
     </section>
     <section className="profile-content-section"><h2>Across the Lot</h2>
-      <p>Updates are visible to their author and current connections. Sharing another member’s update reaches people connected to both of you. Your connections can also see the openings you post and jobs you share with a note. Closing an opening takes it out of the active feed.</p>
+      <p>Your profile’s Feed tab shows your updates, photos and shares to you and your current connections, newest first. When a new connection is accepted, that person can see earlier posts too. Removing the connection ends their access to your updates and photos in MyCarPerson. Sharing another member’s update reaches people connected to both of you. Your connections can also see the openings you post and jobs you share with a note. Closing an opening takes it out of the active feed.</p>
       <p>Private messages, job responses and introductions stay out of the feed. Members can delete their own updates and shares. Removing an original update also removes its reshares from view.</p>
     </section>
     <section className="profile-content-section"><h2>Customer reviews</h2>

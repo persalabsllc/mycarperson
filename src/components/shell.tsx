@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowUpRight, Fingerprint, Bookmark, UsersRound, MessageCircle } from "lucide-react";
+import { Menu, X, ArrowUpRight, Fingerprint, Bookmark, UsersRound, MessageCircle, CircleUserRound } from "lucide-react";
 import { useState } from "react";
 
 export function Brand({ inverse = false }: { inverse?: boolean }) {
@@ -54,6 +54,10 @@ export function Header() {
             <Link className="saved-link" href="/saved" aria-label="Saved people" title="Saved people">
               <Bookmark size={18} />
               <span>Saved people</span>
+            </Link>
+            <Link className="saved-link my-profile-link" href="/account/profile" prefetch={false}>
+              <CircleUserRound size={18} aria-hidden="true" />
+              <span>My profile</span>
             </Link>
             <Link className="saved-link" href="/account">
               Account

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { maxShareNoteLength, maxUpdateLength } from "../src/lib/feed-types";
-import { encodeFeedCursor, feedId, feedText, parseFeedCursor } from "../src/lib/feed-validation";
+import { maxFeedPhotoAltLength, maxShareNoteLength, maxUpdateLength } from "../src/lib/feed-types";
+import { encodeFeedCursor, feedId, feedPhotoAlt, feedText, parseFeedCursor } from "../src/lib/feed-validation";
 
 const id = "78c4c476-c63d-4053-bebd-c834fb962fbb";
 
@@ -30,4 +30,24 @@ test("feed cursors round trip exact microseconds, source rank and canonical id",
 test("post, target and retry identifiers must be UUIDs", () => {
   assert.equal(feedId(id.toUpperCase()), id);
   for (const value of ["", "post-id", null, 42, new Blob()]) assert.throws(() => feedId(value));
+});
+
+test("a photo can stand on its own or accompany a full-length update", () => {
+  assert.equal(feedText(null, false, true), "");
+  assert.equal(feedText(" ", false, true), "");
+  assert.throws(() => feedText("", false, false));
+  const caption = "f".repeat(maxUpdateLength);
+  assert.equal(feedText(caption, false, true), caption);
+  assert.throws(() => feedText(caption + "f", false, true));
+});
+
+test("photo descriptions are optional, bounded plain text belonging to a photo", () => {
+  assert.equal(feedPhotoAlt(null, false), null);
+  assert.equal(feedPhotoAlt("", true), null);
+  assert.equal(feedPhotoAlt("  Left brake caliper  ", true), "Left brake caliper");
+  assert.equal(feedPhotoAlt("b".repeat(maxFeedPhotoAltLength), true)?.length, maxFeedPhotoAltLength);
+  for (const value of ["a".repeat(maxFeedPhotoAltLength + 1), "two\nlines", "bad\u0000text", new Blob()]) {
+    assert.throws(() => feedPhotoAlt(value, true));
+  }
+  assert.throws(() => feedPhotoAlt("Description without a photo", false));
 });

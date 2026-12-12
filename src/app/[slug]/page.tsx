@@ -9,6 +9,9 @@ import {
   Fingerprint,
   ArrowUpRight,
 } from "lucide-react";
+import { getProfileFeed } from "@/lib/feed";
+import { parseFeedCursor } from "@/lib/feed-validation";
+import { ProfileFeed } from "@/components/profile-feed";
 import { publicRecommendations } from "@/lib/recommendations";
 import { getRelationship } from "@/lib/network";
 import { ConnectionControls } from "@/components/connection-controls";
@@ -27,11 +30,15 @@ import {
   ReviewForm,
 } from "@/components/profile-actions";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ tab?: string | string[]; before?: string | string[] }>;
+};
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const [{ slug }, { tab }] = await Promise.all([params, searchParams]);
+  if (tab === "feed") return { title: "Member feed", robots: { index: false, follow: false } };
   const sample = profiles.find((p) => p.slug === slug);
   const person = sample || (await findPublicPerson(slug))?.card;
   if (!person)
@@ -60,8 +67,8 @@ function Stars({ rating }: { rating: number }) {
   );
 }
 
-export default async function ProfilePage({ params }: Props) {
-  const { slug } = await params;
+export default async function ProfilePage({ params, searchParams }: Props) {
+  const [{ slug }, { tab, before }] = await Promise.all([params, searchParams]);
   const sample = profiles.find((p) => p.slug === slug);
   const published = sample ? null : await findPublicPerson(slug);
   const card = sample ? exampleCard(sample) : published?.card;
@@ -70,9 +77,25 @@ export default async function ProfilePage({ params }: Props) {
   const person = { ...card, phone: details.phone, email: details.email };
   const history = published ? workTimeline(published.member.draft) : sample?.experience ?? [];
   const first = person.name.split(" ")[0];
-  const [relationship, recommendations] = published
-    ? await Promise.all([getRelationship(person.slug), publicRecommendations(published.member.accountId)])
-    : [null, []];
+  const hasAbout = Boolean(details.bio || person.brands.length || sample);
+  const selected = tab === "feed" || tab === "reviews" || tab === "experience" || (tab === "about" && hasAbout) ? tab : null;
+  const cursor = typeof before === "string" && parseFeedCursor(before) ? before : undefined;
+  const [relationship, recommendations, feed] = await Promise.all([
+    published ? getRelationship(person.slug) : null,
+    published && (!selected || selected === "experience") ? publicRecommendations(published.member.accountId) : [],
+    published && selected === "feed" ? getProfileFeed(person.slug, cursor) : null,
+  ]);
+  const own = relationship?.status === "self";
+  const showFeedTab = own || relationship?.status === "connected";
+  if (selected === "feed" && (!showFeedTab || feed?.viewer !== "published")) notFound();
+  const activeTab = selected ?? (hasAbout ? "about" : "reviews");
+  const path = "/" + person.slug;
+  const tabs = [
+    ...(hasAbout ? [{ id: "about", label: "About " + first }] : []),
+    { id: "reviews", label: "Reviews (" + person.reviewCount + ")" },
+    { id: "experience", label: "Experience" },
+    ...(showFeedTab ? [{ id: "feed", label: "Feed" }] : []),
+  ];
   return (
     <div className="page-width inner-page">
       <div className="breadcrumbs">
@@ -117,7 +140,7 @@ export default async function ProfilePage({ params }: Props) {
                   ? "New to automotive"
                   : `${person.years} ${person.years === 1 ? "year" : "years"} in automotive`}
               </span>
-              <a className="rating" href="#reviews">
+              <a className="rating" href={selected && selected !== "reviews" ? path + "?tab=reviews#reviews" : "#reviews"}>
                 {person.reviewCount > 0 && (
                   <>
                     <Star size={15} fill="currentColor" />
@@ -139,14 +162,14 @@ export default async function ProfilePage({ params }: Props) {
               <ConnectionControls handle={person.slug} status={relationship.status} revision={relationship.revision} />
             </div>}
           </section>
-          <nav className="profile-tabs" aria-label="Profile sections">
-            {(details.bio || person.brands.length > 0 || sample) && (
-              <a href="#about">About {first}</a>
-            )}
-            <a href="#reviews">Reviews ({person.reviewCount})</a>
-            <a href="#experience">Experience</a>
+          <nav id="profile-sections" className="profile-tabs" aria-label="Profile sections">
+            {tabs.map(section => <Link key={section.id} href={path + "?tab=" + section.id + "#" + section.id}
+              prefetch={false} aria-current={section.id === activeTab ? "page" : undefined}>
+              {section.label}
+            </Link>)}
           </nav>
-          {(details.bio || person.brands.length > 0 || sample) && (
+          {selected === "feed" && feed && <ProfileFeed feed={feed} handle={person.slug} firstName={first} own={own} earlier={Boolean(cursor)} />}
+          {hasAbout && (!selected || selected === "about") && (
             <section className="profile-content-section" id="about">
               <h2>A little about me</h2>
               {details.bio && <p>{details.bio}</p>}
@@ -174,7 +197,7 @@ export default async function ProfilePage({ params }: Props) {
               </dl>
             </section>
           )}
-          {sample ? (
+          {(!selected || selected === "reviews") && (sample ? (
             <section className="profile-content-section" id="reviews">
               <div className="reviews-heading">
                 <h2>From the driver’s seat</h2>
@@ -219,8 +242,8 @@ export default async function ProfilePage({ params }: Props) {
             published && (
               <CustomerReviews reviews={published.reviews} />
             )
-          )}
-          <section className="profile-content-section" id="experience">
+          ))}
+          {(!selected || selected === "experience") && <section className="profile-content-section" id="experience">
             <div className="experience-heading">
               <h2>My road so far</h2>
               {relationship?.status === "self" && (
@@ -228,7 +251,7 @@ export default async function ProfilePage({ params }: Props) {
               )}
             </div>
             <WorkTimeline entries={history} recommendations={recommendations} own={relationship?.status === "self"} />
-          </section>
+          </section>}
         </div>
         <aside className="profile-aside">
           <ContactCard person={person} />

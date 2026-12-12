@@ -20,6 +20,7 @@ export async function connectionAction(_: ConnectionResult, data: FormData): Pro
     if (!account) return { error: "Sign in to manage your network." };
     const message = await updateConnection(account.id, handle, action, revision);
     revalidatePath("/account/network");
+    revalidatePath("/account/feed");
     revalidatePath("/studio");
     revalidatePath("/" + handle);
     return { message };

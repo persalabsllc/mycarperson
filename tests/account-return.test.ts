@@ -4,7 +4,7 @@ import { accountReturnPath } from "../src/lib/account-return";
 
 test("sign-in resumes at a member profile, a private inbox, a conversation or a specific job", () => {
   for (const path of [
-    "/account/feed", "/account/careers", "/account/careers/new", "/account/careers/referrals",
+    "/account/profile", "/account/feed", "/account/careers", "/account/careers/new", "/account/careers/referrals",
     "/account/careers?view=responses", "/account/careers/011aecc8-0e9a-4a81-a37f-625bc3d23300",
     "/account/network", "/account/messages", "/account/messages/taylor-pilot", "/account/recommendations",
     "/account/recommendations?job=011aecc8-0e9a-4a81-a37f-625bc3d23300", "/taylor-pilot",

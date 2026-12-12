@@ -17,6 +17,31 @@ export async function ensureFeedSchema(tx: TransactionSql) {
     ),
     FOREIGN KEY (account_collection,author_id) REFERENCES mcp_records(collection,record_key) ON DELETE CASCADE
   )`;
+  // Existing installations have a text-only content check. Introduce the photo
+  // column and replace that check atomically so older updates remain valid.
+  await tx`DO $migration$
+    BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_attribute
+        WHERE attrelid='mcp_feed_items'::regclass AND attname='photo_digest' AND NOT attisdropped) THEN
+        ALTER TABLE mcp_feed_items ADD COLUMN photo_digest text, ADD COLUMN photo_alt text;
+        ALTER TABLE mcp_feed_items DROP CONSTRAINT mcp_feed_items_check;
+        ALTER TABLE mcp_feed_items ADD CONSTRAINT mcp_feed_valid_content CHECK (
+          (photo_alt IS NULL OR (photo_digest IS NOT NULL AND char_length(photo_alt) BETWEEN 1 AND 250))
+          AND (photo_digest IS NULL OR (kind='update' AND deleted_at IS NULL AND photo_digest ~ '^[0-9a-f]{64}$'))
+          AND (
+            (kind='update' AND job_id IS NULL AND original_id IS NULL AND char_length(body)<=1200
+              AND (deleted_at IS NOT NULL OR body<>'' OR photo_digest IS NOT NULL)) OR
+            (kind='shared-job' AND job_id IS NOT NULL AND original_id IS NULL AND char_length(body)<=500) OR
+            (kind='shared-update' AND job_id IS NULL AND original_id IS NOT NULL AND original_id<>id AND char_length(body)<=500)
+          )
+        );
+      END IF;
+    END;
+  $migration$`;
+  await tx`CREATE TABLE IF NOT EXISTS mcp_feed_photos (
+    post_id uuid PRIMARY KEY REFERENCES mcp_feed_items(id) ON DELETE CASCADE,
+    jpeg bytea NOT NULL CHECK (octet_length(jpeg) BETWEEN 1 AND 650000)
+  )`;
   await tx`CREATE UNIQUE INDEX IF NOT EXISTS mcp_feed_one_job_share
     ON mcp_feed_items(author_id,job_id) WHERE job_id IS NOT NULL AND deleted_at IS NULL`;
   await tx`CREATE UNIQUE INDEX IF NOT EXISTS mcp_feed_one_update_share
