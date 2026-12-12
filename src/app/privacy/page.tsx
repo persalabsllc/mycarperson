@@ -22,12 +22,20 @@ export default function PrivacyPage() {
     <section className="profile-content-section"><h2>Private messages</h2>
       <p>Only accepted connections can open their shared conversation and exchange messages in MyCarPerson. Removing a connection hides the thread from both members and stops new messages. If the same accounts reconnect, their previous conversation becomes available again. Closing either account deletes that shared message history.</p>
     </section>
+    <section className="profile-content-section"><h2>Jobs and introductions</h2>
+      <p>Job postings can be opened and shared by link. The posting includes the hiring member’s public profile, the workplace, pay plan, schedule and details they enter. A job response and the hiring member’s reply are visible only to those two members.</p>
+      <p>When a connection suggests someone for an opening, that colleague sees the suggestion first. Accepting shares their profile, the referrer’s note and their optional reply with the hiring member. The colleague can decline privately or withdraw an accepted introduction from the hiring member’s view.</p>
+    </section>
+    <section className="profile-content-section"><h2>Across the Lot</h2>
+      <p>Updates are visible to their author and current connections. Sharing another member’s update reaches people connected to both of you. Your connections can also see the openings you post and jobs you share with a note. Closing an opening takes it out of the active feed.</p>
+      <p>Private messages, job responses and introductions stay out of the feed. Members can delete their own updates and shares. Removing an original update also removes its reshares from view.</p>
+    </section>
     <section className="profile-content-section"><h2>Customer reviews</h2>
       <p>Use a personal invitation to describe your own experience with the professional. Your display name, rating, review and submission date become public when you submit. An invitation shows that someone received a review link. MyCarPerson does not independently verify a purchase or employment relationship.</p>
       <p>Positive and negative feedback are welcome. Keep account numbers, financial information, private contact details, threats, harassment and spam out of reviews. Members should invite customers without conditioning an invitation or incentive on the rating. Use “Report” on a review to flag a concern for a site moderator. Moderators can remove reviews from public view for violations.</p>
     </section>
     <section className="profile-content-section"><h2>Account closure</h2>
-      <p>Closing your account removes its published profile, customer reviews, invitations, professional connections, recommendations, message history and active sessions. The old handle stays retired so an existing QR code cannot send customers to another person. Copies already saved by visitors remain with them.</p>
+      <p>Closing your account removes its published profile, customer reviews, invitations, professional connections, recommendations, message history, jobs, responses, introductions, network posts and active sessions. The old handle stays retired so an existing QR code cannot send customers to another person. Copies already saved by visitors remain with them.</p>
       <Link className="text-button" href="/account">Manage your account</Link>
     </section>
   </article>;

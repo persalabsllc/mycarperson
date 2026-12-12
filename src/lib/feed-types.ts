@@ -1,0 +1,20 @@
+export const maxUpdateLength = 1200;
+export const maxShareNoteLength = 500;
+export const feedPageSize = 20;
+
+export type FeedPerson = { name: string; handle: string; photo: string | null };
+export type FeedJob = { id: string; title: string; dealership: string; location: string; department: string };
+export type FeedKind = "update" | "job" | "shared-job" | "shared-update";
+export type FeedItem = {
+  id: string;
+  kind: FeedKind;
+  author: FeedPerson;
+  mine: boolean;
+  text: string;
+  createdAt: string;
+  job: FeedJob | null;
+  original: { id: string; text: string; author: FeedPerson } | null;
+  canShare: boolean;
+};
+export type FeedPage = { viewer: "guest" | "unpublished" | "published"; items: FeedItem[]; nextCursor: string | null };
+export type FeedActionResult = { message?: string; error?: string };

@@ -1852,6 +1852,24 @@ select:focus-visible {
   }
 }
 @media (max-width: 850px) {
+  .mobile-toggle {
+    display: grid;
+    margin-left: auto;
+  }
+  .mobile-nav {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 18px 20px;
+    border-top: 1px solid var(--line);
+  }
+  .mobile-nav a {
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.9375rem;
+  }
+  .mobile-nav a:hover {
+    background: var(--paper);
+  }
   .desktop-nav {
     display: none;
   }
@@ -1993,24 +2011,6 @@ select:focus-visible {
   }
   .header-actions {
     display: none;
-  }
-  .mobile-toggle {
-    display: grid;
-    margin-left: auto;
-  }
-  .mobile-nav {
-    display: flex;
-    flex-direction: column;
-    padding: 8px 18px 20px;
-    border-top: 1px solid var(--line);
-  }
-  .mobile-nav a {
-    padding: 12px;
-    border-radius: 8px;
-    font-size: 0.9375rem;
-  }
-  .mobile-nav a:hover {
-    background: var(--paper);
   }
   .hero-inner {
     padding: 35px 0 23px;

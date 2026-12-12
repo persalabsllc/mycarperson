@@ -146,8 +146,12 @@ export default function ProfessionalsPage() {
             <span className="roadmap-status current"><Check size={11} /> Available</span>
           </li>
           <li>
-            <span>Private career opportunities</span>
-            <span className="roadmap-status">Planned</span>
+            <Link href="/account/careers">Dealership openings & colleague introductions</Link>
+            <span className="roadmap-status current"><Check size={11} /> Available</span>
+          </li>
+          <li>
+            <Link href="/account/feed">Across the Lot · private network updates</Link>
+            <span className="roadmap-status current"><Check size={11} /> Available</span>
           </li>
         </ul>
       </section>

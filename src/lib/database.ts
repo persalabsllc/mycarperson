@@ -1,5 +1,8 @@
 import "server-only";
 import postgres from "postgres";
+import { ensureCareerSchema } from "./career-schema";
+import { ensureReferralSchema } from "./referral-schema";
+import { ensureFeedSchema } from "./feed-schema";
 import { ensureMessageSchema } from "./message-schema";
 import { ensureRecommendationSchema } from "./recommendation-schema";
 
@@ -46,6 +49,9 @@ export async function database() {
         account_collection text GENERATED ALWAYS AS ('accounts'::text) STORED,
         FOREIGN KEY (account_collection, member_id) REFERENCES mcp_records(collection, record_key) ON DELETE CASCADE
       )`;
+      await ensureCareerSchema(tx);
+      await ensureReferralSchema(tx);
+      await ensureFeedSchema(tx);
       await ensureMessageSchema(tx);
       await ensureRecommendationSchema(tx);
       await tx`CREATE TABLE IF NOT EXISTS mcp_photos (

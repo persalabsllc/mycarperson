@@ -38,17 +38,13 @@ export function Header() {
             <Link aria-current={path === "/" ? "page" : undefined} href="/">
               Find your person
             </Link>
-            <Link
-              aria-current={path === "/for-professionals" ? "page" : undefined}
-              href="/for-professionals"
-            >
-              For car people
-            </Link>
+            <Link aria-current={path.startsWith("/account/careers") ? "page" : undefined} href="/account/careers">Careers</Link>
+            <Link aria-current={path === "/account/feed" ? "page" : undefined} href="/account/feed">Across the Lot</Link>
           </nav>
           <div className="header-actions">
             <Link className="saved-link" href="/account/network" aria-label="My network" title="My network" aria-current={path === "/account/network" ? "page" : undefined}>
               <UsersRound size={18} />
-              My network
+              <span>My network</span>
             </Link>
             <Link className="saved-link" href="/account/messages" aria-label="Messages" title="Messages"
               aria-current={path.startsWith("/account/messages") ? "page" : undefined}>
@@ -84,6 +80,8 @@ export function Header() {
           >
             {[
               ["/", "Find your person"],
+              ["/account/careers", "Careers"],
+              ["/account/feed", "Across the Lot"],
               ["/for-professionals", "For car people"],
               ["/account/network", "My network"],
               ["/account/messages", "Messages"],
