@@ -36,6 +36,16 @@ npm run build
 - At `/moderation/pilot`, moderators can see aggregate activation, week-four participation and introduction outcomes. Set the private `MYCARPERSON_PILOT_HANDLES` environment variable to up to 20 comma-separated pilot handles. Without it, the baseline uses the first 20 currently published profiles.
 - At `/account`, sign out, replace a lost recovery code using the current password, or close an account. Closed handles stay retired. Sharing contact cards outside the app creates independent copies.
 
+## Desk tents
+
+Members request a US mailing kit at `/account/desk-tent`. The moderator queue at `/moderation/desk-tents` issues batches of up to 1,000, assigns stock, and prints numbered tent sheets and matching private inserts in ranges of up to 40 kits. Mail the insert separately from the assembled display in the same kit. Marking a request shipped or canceled erases its mailing address from the request.
+
+Each standing tent has a permanent `/t/<public-code>` URL. The separate insert has a one-time private activation code that a published professional must explicitly use. A tent reserved for an account can only be claimed by that account. An active scan opens the member's profile with Save contact and Leave a review. A member can permanently deactivate a lost tent. The initial two pilot kits have separately delivered private inserts and support public-sheet reprints.
+
+For the pilot, professionals issue individual 24-hour review codes in **My desk tent**. A visitor may publicly review a firsthand interaction without purchasing or creating an account. The app labels the source of desk reviews and uses the same reporting and moderation tools as invited reviews.
+
+Email confirmation is optional. To enable it later, configure a verified `DESK_REVIEW_FROM_EMAIL` and the matching server-only `RESEND_API_KEY`. Local end-to-end tests can set `NEXT_PUBLIC_SITE_URL` to a loopback origin and `DESK_REVIEW_TEST_OUTBOX` to an absolute temporary directory. The file inbox is unavailable on hosted deployments.
+
 ## Deployment
 
 The production branch is `main` in `persalabsllc/mycarperson`. Its Vercel project has the stable alias `mycarperson.vercel.app`. Once a custom domain is connected and verified in Vercel, `NEXT_PUBLIC_SITE_URL` can optionally set the preferred origin for new shares. Keep the original alias and domain mapping active for QR codes already in circulation.

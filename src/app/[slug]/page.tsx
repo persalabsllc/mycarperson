@@ -9,6 +9,8 @@ import {
   Fingerprint,
   ArrowUpRight,
 } from "lucide-react";
+import { resolveDeskTent } from "@/lib/desk-tents";
+import { deskTentCodeValid } from "@/lib/desk-tent-types";
 import { getProfileFeed } from "@/lib/feed";
 import { parseFeedCursor } from "@/lib/feed-validation";
 import { ProfileFeed } from "@/components/profile-feed";
@@ -34,12 +36,12 @@ import {
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ tab?: string | string[]; before?: string | string[] }>;
+  searchParams: Promise<{ tab?: string | string[]; before?: string | string[]; tent?: string | string[] }>;
 };
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
-  const [{ slug }, { tab }] = await Promise.all([params, searchParams]);
+  const [{ slug }, { tab, tent }] = await Promise.all([params, searchParams]);
   if (tab === "feed") return { title: "Member feed", robots: { index: false, follow: false } };
   const sample = profiles.find((p) => p.slug === slug);
   const person = sample || (await findPublicPerson(slug))?.card;
@@ -51,7 +53,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return {
     title: `${person.name} — ${person.role}${sample ? " (Example)" : ""}`,
     description: `${sample ? "Example profile. " : ""}${person.name}, ${person.role} in ${person.city}, ${person.state}. ${person.headline}`,
-    robots: { index: !sample, follow: !sample },
+    robots: { index: !sample && !tent, follow: !sample },
   };
 }
 function Stars({ rating }: { rating: number }) {
@@ -70,7 +72,7 @@ function Stars({ rating }: { rating: number }) {
 }
 
 export default async function ProfilePage({ params, searchParams }: Props) {
-  const [{ slug }, { tab, before }] = await Promise.all([params, searchParams]);
+  const [{ slug }, { tab, before, tent }] = await Promise.all([params, searchParams]);
   const sample = profiles.find((p) => p.slug === slug);
   const published = sample ? null : await findPublicPerson(slug);
   const card = sample ? exampleCard(sample) : published?.card;
@@ -82,11 +84,13 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   const hasAbout = Boolean(details.bio || person.brands.length || sample);
   const selected = tab === "feed" || tab === "reviews" || tab === "experience" || (tab === "about" && hasAbout) ? tab : null;
   const cursor = typeof before === "string" && parseFeedCursor(before) ? before : undefined;
-  const [relationship, recommendations, feed] = await Promise.all([
+  const [relationship, recommendations, feed, scanned] = await Promise.all([
     published ? getRelationship(person.slug) : null,
     published && (!selected || selected === "experience") ? publicRecommendations(published.member.accountId) : [],
     published && selected === "feed" ? getProfileFeed(person.slug, cursor) : null,
+    published && typeof tent === "string" && deskTentCodeValid(tent) ? resolveDeskTent(tent) : null,
   ]);
+  const tentCode = typeof tent === "string" && scanned?.state === "active" && scanned.handle === person.slug ? tent : undefined;
   const own = relationship?.status === "self";
   const showFeedTab = own || relationship?.status === "connected";
   if (selected === "feed" && (!showFeedTab || feed?.viewer !== "published")) notFound();
@@ -131,7 +135,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
             <p className="profile-role">
               {person.role} at <strong>{person.dealership}</strong>
             </p>
-            <MobileContactActions person={person} />
+            <MobileContactActions person={person} tentCode={tentCode} />
             <div className="profile-meta">
               <span>
                 <MapPin size={16} />
@@ -143,7 +147,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                   ? "New to automotive"
                   : `${person.years} ${person.years === 1 ? "year" : "years"} in automotive`}
               </span>
-              <a className="rating" href={selected && selected !== "reviews" ? path + "?tab=reviews#reviews" : "#reviews"}>
+              <a className="rating" href={selected && selected !== "reviews" ? path + "?tab=reviews" + (tentCode ? "&tent=" + tentCode : "") + "#reviews" : "#reviews"}>
                 {person.reviewCount > 0 && (
                   <>
                     <Star size={15} fill="currentColor" />
@@ -169,7 +173,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
             </div>}
           </section>
           <nav id="profile-sections" className="profile-tabs" aria-label="Profile sections">
-            {tabs.map(section => <Link key={section.id} href={path + "?tab=" + section.id + "#" + section.id}
+            {tabs.map(section => <Link key={section.id} href={path + "?tab=" + section.id + (tentCode ? "&tent=" + tentCode : "") + "#" + section.id}
               prefetch={false} aria-current={section.id === activeTab ? "page" : undefined}>
               {section.label}
             </Link>)}

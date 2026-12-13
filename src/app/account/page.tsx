@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { memberLanding } from "@/lib/member-landing";
 import { getCurrentAccount } from "@/lib/auth";
 import { accountReturnPath } from "@/lib/account-return";
+import { ResumeDeskActivationExpiry } from "@/components/desk-activation";
 import { AccountPanel } from "./panel";
 import styles from "./account.module.css";
 
@@ -15,6 +16,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const handle = typeof query.handle === "string" ? query.handle.slice(0, 50) : "";
   return (
     <div className={styles.wrap}>
+      <ResumeDeskActivationExpiry />
       <AccountPanel key={mode} owner={owner} mode={mode} defaultHandle={handle} returnTo={accountReturnPath(query.returnTo)} />
     </div>
   );

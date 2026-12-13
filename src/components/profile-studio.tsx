@@ -231,6 +231,7 @@ export function ProfileStudio({
   handle,
   published,
   invitedBy,
+  tent,
   incomingRequests = 0,
   unreadMessages = 0,
   pendingRecommendations = 0,
@@ -238,6 +239,7 @@ export function ProfileStudio({
   handle?: string;
   published?: MemberProfile | null;
   invitedBy?: string;
+  tent?: string;
   incomingRequests?: number;
   unreadMessages?: number;
   pendingRecommendations?: number;
@@ -388,7 +390,8 @@ export function ProfileStudio({
         message:
           "Your profile is live. Open it to share your link or download your QR code.",
       });
-      if (invitedBy) router.push("/invite/pending");
+      if (tent) router.push("/t/" + tent);
+      else if (invitedBy) router.push("/invite/pending");
       else router.refresh();
     } catch {
       setStatus({
@@ -524,6 +527,7 @@ export function ProfileStudio({
     <div className="page-width inner-page">
       <div className="page-heading">
         <h1>Profile studio</h1>
+        {tent && <p>{published ? <Link className="text-link" href={"/t/" + tent}>Continue to desk tent activation</Link> : "Publish your profile to continue setting up your desk tent."}</p>}
         {invitedBy && <p>{invitedBy} invited you to connect. {published
           ? <Link className="text-link" href="/invite/pending">Review invitation</Link>
           : "After you publish, you can review the invitation."}</p>}

@@ -14,7 +14,7 @@ export default async function ModerationPage() {
   const reported = state.reviews.filter(review => review.reports.length > 0)
     .sort((a, b) => b.reports.at(-1)!.reportedAt.localeCompare(a.reports.at(-1)!.reportedAt));
   return <div className={styles.page}><h1>Review reports</h1>
-    <p><Link href="/moderation/pilot">View pilot results</Link></p>
+    <nav className="studio-section-links" aria-label="Moderator tools"><Link href="/moderation/desk-tents">Desk tent fulfillment</Link><Link href="/moderation/pilot">View pilot results</Link></nav>
     <p className={styles.intro}>Assess flagged reviews for personal information, harassment, spam, or a misrepresented experience. A critical rating alone is allowed.</p>
     {reported.length === 0 && <p>No reported reviews.</p>}
     {reported.map(review => {

@@ -18,6 +18,8 @@ export const reportReasons = [
 export type ReportReason = (typeof reportReasons)[number];
 
 export type PublicReview = {
+  source?: "invitation" | "desk";
+  deskMethod?: "email" | "code";
   id: string;
   name: string;
   rating: number;
@@ -40,7 +42,7 @@ export type CustomerReview = PublicReview & {
 export function publicReviewsFor(reviews: CustomerReview[], accountId: string): PublicReview[] {
   return reviews
     .filter(review => review.accountId === accountId && review.moderation?.status !== "hidden")
-    .map(({ id, name, rating, text, createdAt }) => ({ id, name, rating, text, createdAt }))
+    .map(({ id, name, rating, text, createdAt, source, deskMethod }) => ({ id, name, rating, text, createdAt, ...(source === "desk" ? { source, deskMethod } : {}) }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 

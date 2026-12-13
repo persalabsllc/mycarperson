@@ -1,0 +1,33 @@
+.page { width:min(1040px, calc(100% - 32px)); margin:40px auto 80px; }
+.page h1 { font-size:clamp(2rem,4vw,3rem); letter-spacing:-.055em; margin:14px 0 20px; }
+.page h2 { font-size:1.45rem; letter-spacing:-.035em; margin-bottom:16px; }
+.page h3 { font-size:1.04rem; }
+.page small, .muted, .request p { color:var(--muted); }
+.metrics { display:flex; flex-wrap:wrap; gap:24px; margin:12px 0 20px; }
+.metrics div { border-left:3px solid var(--blue); padding-left:12px; }
+.metrics dt { color:var(--muted); font-size:.85rem; } .metrics dd { margin:0; font-size:1.45rem; font-weight:750; }
+.jump, .pagination { display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin:16px 0; }
+.jump a, .pagination a, .batches a { color:var(--blue-dark); text-decoration:underline; }
+.panel { border:1px solid var(--line); border-radius:16px; padding:clamp(16px,3vw,28px); margin:18px 0; }
+.request { display:grid; grid-template-columns:1.1fr 1fr 1.25fr; gap:18px; padding:16px 0; border-top:1px solid var(--line); }
+.request p, .address, .muted { font-size:.88rem; }
+.address { font-style:normal; }
+.action, .inputs { display:flex; flex-wrap:wrap; gap:10px; align-items:end; align-content:start; }
+.action label, .inputs label { display:flex; flex-direction:column; gap:5px; font-size:.86rem; font-weight:650; }
+.action label small { display:contents; }
+.action input, .inputs input, .inputs select { border:1px solid #cbd4de; border-radius:7px; padding:9px; min-height:42px; background:white; color:var(--ink); max-width:100%; }
+.action input[type=number], .inputs input[type=number] { width:8em; }
+.notice, .error { font-size:.88rem; border-radius:7px; padding:10px; }
+.notice { background:#e9f6ec; } .error { color:#92263b; background:#fff0f3; flex-basis:100%; }
+.batches { list-style:none; padding:0; margin:16px 0 22px; }
+.batches li { display:flex; gap:16px; justify-content:space-between; padding:8px 0; border-top:1px solid var(--line); }
+.batches li span { display:block; color:var(--muted); font-size:.84rem; }
+.export { padding:16px; border-radius:10px; background:var(--paper); }
+.export .muted { margin:7px 0; }
+.inputs { margin:14px 0; }
+.tableScroll { overflow:auto; }
+.tableScroll table { width:100%; border-collapse:collapse; font-size:.88rem; }
+.tableScroll th, .tableScroll td { vertical-align:top; text-align:left; border-top:1px solid var(--line); padding:10px; }
+.tableScroll td code,.tableScroll td small { display:block; }
+.cancel { margin:7px 0; } .cancel summary { cursor:pointer; } .cancel p { font-size:.84rem; }
+@media(max-width:700px){ .request {grid-template-columns:1fr;} .action label, .inputs label { max-width:100%; } }

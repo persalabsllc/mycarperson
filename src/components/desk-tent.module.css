@@ -1,0 +1,44 @@
+.page { max-width: 780px; min-height: 55vh; }
+.back, .link, .secondary { color: var(--blue-dark); font-size: .9rem; font-weight: 650; }
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; }
+.link:hover, .back:hover, .secondary:hover { text-decoration: underline; }
+.heading { display: flex; align-items: flex-start; gap: 13px; padding: 15px 0 20px; }
+.heading > svg, .scan > svg { color: var(--blue-dark); margin-top: 4px; }
+.heading h1, .scan h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); letter-spacing: -.045em; }
+.heading p, .panel > p, .scan > p, .lost p { color: var(--muted); font-size: .95rem; margin: 5px 0 12px; }
+.panel, .scan { border: 1px solid var(--line); border-radius: 14px; background: white; padding: clamp(17px, 3vw, 27px); }
+.panel { margin-bottom: 15px; }
+.panel h2 { font-size: 1.2rem; letter-spacing: -.025em; margin-bottom: 9px; }
+.scan { width: min(calc(100% - 32px), 550px); margin: clamp(28px, 7vh, 64px) auto; }
+.scan h1 { margin: 7px 0; }
+.actions, .statusRow { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 14px; }
+.actions { margin-top: 17px; }
+.addressForm fieldset { min-width: 0; padding: 0; border: 0; margin: 15px 0 5px; }
+.addressForm legend { margin: 0 0 6px; font-weight: 700; }
+.addressForm label, .claimForm label { display: block; margin: 8px 0; font-size: .88rem; font-weight: 650; }
+.addressForm small { font-weight: 400; color: var(--muted); }
+.addressForm input, .claimForm input { display: block; width: 100%; min-width: 0; border: 1px solid #c8d1dd; border-radius: 7px; padding: 9px 11px; min-height: 44px; }
+.addressForm input { margin-top: 3px; }
+.addressRow { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; }
+.panel .kitId { color: var(--muted); font-size: .8rem; }
+.kitId code { white-space: nowrap; }
+.hint { font-size: .82rem; color: #526179; margin: 7px 0 14px; }
+.claimForm { margin-top: 16px; }
+.lost { margin-top: 16px; border-top: 1px solid var(--line); }
+.lost summary { padding-top: 12px; font-size: .87rem; font-weight: 650; cursor: pointer; }
+.secondary { background: none; border: 0; padding: 4px 0; min-height: 38px; }
+.list { padding: 0; margin: 0; list-style: none; }
+.list li { padding: 9px 0; }
+.list li + li { border-top: 1px solid var(--line); }
+.statusRow { justify-content: space-between; }
+.statusRow time, .list p, .list address { font-size: .86rem; color: var(--muted); }
+.list address { font-style: normal; overflow-wrap: anywhere; margin-top: 8px; }
+.error, .ok { margin-top: 8px; font-size: .86rem; }
+.error { color: #a02d32; }
+.ok { color: #285b3f; }
+@media (max-width: 560px) {
+  .addressRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .addressRow label:first-child { grid-column: 1 / -1; }
+  .addressForm input, .claimForm input { font-size: 16px; }
+  .back, .secondary { min-height: 44px; }
+}

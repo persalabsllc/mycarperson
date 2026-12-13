@@ -1,7 +1,10 @@
 "use client";
 
+import { ClearDeskActivation } from "./desk-activation";
+
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Share2,
   Copy,
@@ -133,7 +136,12 @@ function telephone(number: string) {
   return "tel:" + number.replace(/[^+\d]/g, "");
 }
 
-export function MobileContactActions({ person }: { person: ContactPerson }) {
+export function MobileContactActions({ person, tentCode }: { person: ContactPerson; tentCode?: string }) {
+  if (tentCode) return <div className="desk-contact-actions" role="group" aria-label="Desk tent actions">
+    <ClearDeskActivation code={tentCode} />
+    <SaveContact person={person} compact />
+    <Link className="button button-blue" href={`/t/${tentCode}/review`}><Star size={17} aria-hidden="true" />Leave a review</Link>
+  </div>;
   return <div className="mobile-contact-actions" role="group" aria-label="Contact and share">
     {!person.sample && (person.phone ? <a className="button button-blue" href={telephone(person.phone)}>
       <Phone size={16} aria-hidden="true" />Call

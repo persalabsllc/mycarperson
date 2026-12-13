@@ -438,6 +438,8 @@ select:focus-visible {
 }
 .directory-filters .sort-control select { max-width: min(215px, 60vw); }
 .mobile-contact-actions { display: none; }
+.desk-contact-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; margin:1rem 0; }
+.desk-contact-actions .status-text { flex-basis:100%; order:1; }
 .preview-note {
   display: flex;
   align-items: center;

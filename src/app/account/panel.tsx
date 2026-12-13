@@ -35,6 +35,7 @@ export function AccountPanel({ owner, mode, defaultHandle, returnTo }: { owner: 
   if (result.recoveryCode) {
     const destination = result.continueTo ?? "/studio";
     const label = destination === "/studio" ? "I’ve saved it. Open my studio"
+      : destination.startsWith("/t/") ? "I’ve saved it. Continue to my desk tent"
       : destination.startsWith("/invite/") ? "I’ve saved it. Review my invitation"
       : destination === "/account/feed" ? "I’ve saved it. Open Across the Lot" : "I’ve saved it. Continue";
     return (
@@ -51,8 +52,10 @@ export function AccountPanel({ owner, mode, defaultHandle, returnTo }: { owner: 
       <section className={styles.panel}>
         <h1>Your account</h1>
         <p className={styles.description}>You’re signed in as <strong>@{owner.handle}</strong>.</p>
+        {returnTo?.startsWith("/t/") && <Link className="button button-blue full" href={returnTo}>Continue to my desk tent</Link>}
         {returnTo?.startsWith("/invite/") && <Link className="button button-blue full" href={returnTo}>Review my invitation</Link>}
         <Link className={returnTo?.startsWith("/invite/") ? "button button-outline full" : "button button-blue full"} href="/studio">Open my profile studio</Link>
+        <div className={styles.links}><Link href="/account/desk-tent">My desk tent</Link></div>
         <details className={styles.security} open={result.form === "rotate" || undefined}>
           <summary>Replace recovery code</summary>
           <form action={action}>
@@ -85,7 +88,7 @@ export function AccountPanel({ owner, mode, defaultHandle, returnTo }: { owner: 
   return (
     <section className={styles.panel}>
       <h1>{titles[mode]}</h1>
-      <p className={styles.description}>{register ? "Choose the handle that customers will use to find you, even when you change dealerships." : recover ? "Use your saved recovery code to set a new password." : returnTo === "/studio" ? "Sign in to return to your profile studio." : returnTo?.startsWith("/invite/") ? "Sign in to respond to your colleague’s invitation." : returnTo?.startsWith("/account/") ? "Sign in to return to your member area." : returnTo ? "Sign in to return to this professional’s profile." : "Sign in to your MyCarPerson account."}</p>
+      <p className={styles.description}>{register ? "Choose the handle that customers will use to find you, even when you change dealerships." : recover ? "Use your saved recovery code to set a new password." : returnTo?.startsWith("/t/") ? "Sign in to claim the desk tent you scanned." : returnTo === "/studio" ? "Sign in to return to your profile studio." : returnTo?.startsWith("/invite/") ? "Sign in to respond to your colleague’s invitation." : returnTo?.startsWith("/account/") ? "Sign in to return to your member area." : returnTo ? "Sign in to return to this professional’s profile." : "Sign in to your MyCarPerson account."}</p>
       <form action={action}>
         <input type="hidden" name="mode" value={mode} />
         {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
